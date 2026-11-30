@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="fr" class="pre">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RBzfqS+EBCz6sfBypiz0Vm82S5gedu3U/G/EpYwuxuU=' https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04050f">
+<title>ATLAS DISTRIBUTION · Trésorerie, recouvrement et BFR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+/* =====================================================================
+   DESIGN SYSTEM : défini une seule fois, réutilisé partout
+   Couleurs · tailles de texte · espacements (échelle de 8 px) · rayons · ombres
+   ===================================================================== */
+:root{
+  /* Couleurs : fond (60 %), principale (30 %), accent (10 %) */
+  --c-fond:#0a0a24;
+  --c-fond-2:#04050f;
+  --c-principale:#000A2E;
+  --c-accent:#94AAFF;
+  --c-accent-vif:#BFCBFF;
+  --c-menthe:#5CFFC1;
+  --c-jade:#2EE6A0;
+  --c-os:#EAFFF2;
+  --c-texte:#FFFFFF;
+  --c-texte-2:rgba(255,255,255,.82);
+  --c-texte-3:rgba(255,255,255,.66);
+  /* Couleurs de signal, ultra brillantes, toujours avec une icône et un mot */
+  --c-vert:#2CFF8F;
+  --c-orange:#FFB627;
+  --c-rouge:#FF4D6A;
+  --c-bleu:#5AB8FF;
+  --c-gris:#A9B1D0;
+  /* Verre dépoli */
+  --verre:rgba(0,10,46,.46);
+  --verre-fort:rgba(0,10,46,.74);
+  --verre-bord:rgba(148,170,255,.26);
+  --verre-reflet:rgba(255,255,255,.09);
+  --flou:blur(18px) saturate(150%);
+  /* Typographie : échelle fixe */
+  --f-titre:'Cinzel',Georgia,'Times New Roman',serif;
+  --f-texte:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --t-titre:40px;
+  --t-sous-titre:24px;
+  --t-chiffre:56px;
+  --t-texte:16px;
+  --t-legende:13px;
+  /* Espacements : échelle de 8 px */
+  --e-1:8px; --e-2:16px; --e-3:24px; --e-4:32px; --e-5:40px; --e-6:48px; --e-7:56px;
+  /* Rayons des coins */
+  --r-1:8px; --r-2:16px; --r-3:24px; --r-rond:999px;
+  /* Ombres */
+  --o-1:0 8px 24px rgba(0,0,0,.35);
+  --o-2:0 16px 48px rgba(0,0,0,.5);
+  --o-lueur:0 0 24px rgba(148,170,255,.45);
+  /* Mouvement */
+  --duree:200ms;
+  --courbe:cubic-bezier(.2,.8,.2,1);
+  /* Gabarit */
+  --menu-l:280px;
+  --menu-rail:88px;
+}
+
+/* ===== Base ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:var(--f-texte);font-size:var(--t-texte);line-height:1.5;color:var(--c-texte);background:var(--c-fond-2);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html.pre body>*:not(#anti-cadre){visibility:hidden}
+html.encadre body>*:not(#anti-cadre){display:none!important}
+#anti-cadre{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:var(--e-4);background:#04050f;color:#fff;text-align:center;font-size:var(--t-texte);z-index:9999}
+html.encadre #anti-cadre{display:flex}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--c-accent-vif);outline-offset:3px;border-radius:var(--r-1)}
+.masque{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ===== Fond étoilé (canvas) ===== */
+#fond{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
+
+/* ===== Verre dépoli ===== */
+.verre{background:var(--verre);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);border:1px solid var(--verre-bord);border-radius:var(--r-3);box-shadow:var(--o-1),inset 0 1px 0 var(--verre-reflet)}
+
+/* ===== Boutons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--e-1);min-height:40px;padding:var(--e-1) var(--e-2);border-radius:var(--r-rond);border:1px solid transparent;font-size:var(--t-legende);font-weight:600;letter-spacing:.01em;text-decoration:none;transition:transform var(--duree) var(--courbe),box-shadow var(--duree) var(--courbe),background var(--duree) var(--courbe)}
+.btn:hover{transform:translateY(-1px)}
+.btn-principal{background:linear-gradient(135deg,#D4DCFF 0%,#94AAFF 60%,#7F97FF 100%);color:var(--c-principale);box-shadow:0 0 28px rgba(148,170,255,.6);font-size:var(--t-texte);min-height:48px;padding:var(--e-1) var(--e-3)}
+.btn-principal:hover{box-shadow:0 0 40px rgba(148,170,255,.85)}
+.btn-secondaire{background:rgba(148,170,255,.13);border-color:rgba(148,170,255,.42);color:var(--c-texte)}
+.btn-secondaire:hover{background:rgba(148,170,255,.22)}
+.btn-fantome{background:transparent;color:var(--c-texte-2);border-color:rgba(255,255,255,.18)}
+.btn-fantome:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.btn-orange{background:rgba(255,182,39,.16);border-color:rgba(255,182,39,.7);color:#FFE2A6}
+.btn-icone{width:40px;height:40px;padding:0;border-radius:var(--r-rond)}
+
+/* ===== Statut : icône + mot ===== */
+.statut{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-rond);font-size:var(--t-legende);font-weight:600;border:1px solid currentColor;background:rgba(0,0,0,.25);white-space:nowrap}
+.statut svg.ic{width:16px;height:16px}
+.statut[data-statut="vert"]{color:var(--c-vert);text-shadow:0 0 12px rgba(44,255,143,.55)}
+.statut[data-statut="orange"]{color:var(--c-orange);text-shadow:0 0 12px rgba(255,182,39,.55)}
+.statut[data-statut="rouge"]{color:var(--c-rouge);text-shadow:0 0 12px rgba(255,77,106,.55)}
+.statut[data-statut="neutre"]{color:var(--c-accent-vif)}
+
+/* ===== Gabarit général ===== */
+.app{position:relative;z-index:1;min-height:100vh}
+.menu{position:fixed;top:var(--e-2);bottom:var(--e-2);left:var(--e-2);width:calc(var(--menu-l) - var(--e-2));display:flex;flex-direction:column;gap:var(--e-2);padding:var(--e-3) var(--e-2);z-index:20;overflow-y:auto;overflow-x:hidden;transition:width var(--duree) var(--courbe)}
+.marque{display:flex;align-items:center;gap:12px;padding:0 var(--e-1)}
+.marque svg{width:36px;height:36px;flex:none}
+.marque-texte{font-family:var(--f-titre);font-weight:700;font-size:17px;letter-spacing:.08em;line-height:1.15}
+.marque-texte small{display:block;font-family:var(--f-texte);font-weight:500;font-size:11px;letter-spacing:.14em;color:var(--c-accent-vif);text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:var(--r-2);color:var(--c-texte-2);text-decoration:none;font-size:15px;font-weight:500;border:1px solid transparent;transition:background var(--duree) var(--courbe),color var(--duree) var(--courbe),transform var(--duree) var(--courbe)}
+.nav a:hover{background:rgba(148,170,255,.1);color:#fff;transform:translateX(2px)}
+.nav a[aria-current="page"]{background:linear-gradient(135deg,rgba(148,170,255,.28),rgba(92,255,193,.1));border-color:rgba(148,170,255,.5);color:#fff;box-shadow:var(--o-lueur)}
+.nav a[aria-current="page"] svg.ic{color:var(--c-menthe);filter:drop-shadow(0 0 6px rgba(92,255,193,.8))}
+.nav-libelle{flex:1;min-width:0;line-height:1.25}
+.nav-num{margin-left:auto;font-size:11px;color:var(--c-texte-3);font-weight:600;white-space:nowrap}
+.menu-bas{margin-top:auto;display:flex;flex-direction:column;gap:var(--e-1)}
+.btn-replier{align-self:flex-end}
+.app.rail .menu{width:calc(var(--menu-rail) - var(--e-2));padding-left:var(--e-1);padding-right:var(--e-1)}
+.app.rail .marque-texte,.app.rail .nav-libelle,.app.rail .nav-num,.app.rail .menu-bas .txt{display:none}
+.app.rail .marque,.app.rail .nav a{justify-content:center;padding-left:0;padding-right:0}
+.app.rail .btn-replier{align-self:center}
+.app.rail .btn-replier svg{transform:rotate(180deg)}
+.app.rail .menu-bas .btn{padding:0;width:40px;align-self:center}
+main{position:relative;margin-left:var(--menu-l);padding:var(--e-5) var(--e-5) var(--e-6);max-width:1680px;transition:margin-left var(--duree) var(--courbe)}
+.app.rail main{margin-left:var(--menu-rail)}
+
+/* ===== Panneau de synchronisation ===== */
+.sync{position:relative;display:flex;flex-direction:column;gap:12px;padding:var(--e-2);border-radius:var(--r-2);background:rgba(0,10,46,.55);border:1px solid var(--verre-bord);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou)}
+.sync-ligne{display:flex;align-items:center;justify-content:space-between;gap:var(--e-1)}
+.sync-titre{display:flex;align-items:center;gap:8px;font-size:var(--t-legende);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texte-2)}
+.interrupteur{position:relative;width:44px;height:24px;flex:none;border-radius:var(--r-rond);border:1px solid rgba(255,255,255,.28);background:rgba(169,177,208,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:background var(--duree) var(--courbe),box-shadow var(--duree) var(--courbe);padding:0}
+.interrupteur::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#fff,#dfe5ff);box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform 200ms var(--courbe)}
+.interrupteur[aria-checked="true"]{background:linear-gradient(135deg,#94AAFF,#7F97FF);border-color:rgba(191,203,255,.9);box-shadow:0 0 16px rgba(148,170,255,.75),inset 0 1px 2px rgba(0,0,0,.2)}
+.interrupteur[aria-checked="true"]::after{transform:translateX(20px)}
+.pastille{display:flex;align-items:flex-start;gap:10px;font-size:var(--t-legende);line-height:1.4}
+.point{width:10px;height:10px;margin-top:4px;border-radius:50%;flex:none;background:var(--c-gris)}
+.pastille[data-etat="vert"] .point{background:var(--c-vert);box-shadow:0 0 10px var(--c-vert);animation:pouls 2.2s ease-in-out infinite}
+.pastille[data-etat="gris"] .point{background:var(--c-gris)}
+.pastille[data-etat="bleu"] .point{background:var(--c-bleu);box-shadow:0 0 10px var(--c-bleu)}
+.pastille[data-etat="orange"] .point{background:var(--c-orange);box-shadow:0 0 10px var(--c-orange)}
+.pastille[data-etat="rouge"] .point{background:var(--c-rouge);box-shadow:0 0 10px var(--c-rouge)}
+@keyframes pouls{0%,100%{box-shadow:0 0 0 0 rgba(44,255,143,.65),0 0 10px var(--c-vert)}50%{box-shadow:0 0 0 6px rgba(44,255,143,0),0 0 14px var(--c-vert)}}
+.pastille-texte strong{display:block;font-weight:600;color:#fff}
+.pastille-texte span{display:block;color:var(--c-texte-2)}
+.sync-infos{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:var(--t-legende);color:var(--c-texte-3)}
+.sync-infos dd{margin:0;color:var(--c-texte-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.sync-infos dt{white-space:nowrap}
+.sync-boutons{display:flex;flex-direction:column;gap:var(--e-1)}
+.sync-boutons .btn{width:100%}
+.sync-aide{font-size:var(--t-legende);color:#FFE2A6;background:rgba(255,182,39,.1);border:1px solid rgba(255,182,39,.35);border-radius:var(--r-1);padding:var(--e-1) 12px}
+.sync-icone-rail{display:none;position:relative;width:40px;height:40px;align-items:center;justify-content:center;align-self:center;border-radius:var(--r-rond);background:rgba(148,170,255,.12);border:1px solid var(--verre-bord)}
+.sync-icone-rail .point{position:absolute;top:4px;right:4px;margin:0}
+.app.rail .sync{padding:var(--e-1);background:transparent;border:0}
+.app.rail .sync>*:not(.sync-icone-rail){display:none}
+.app.rail .sync-icone-rail{display:flex}
+
+/* ===== Bande mobile et onglets du bas ===== */
+.bande-mobile{display:none}
+.onglets-bas{display:none}
+
+/* ===== Infobulles ===== */
+.info-zone{position:relative;display:inline-flex}
+.info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid rgba(148,170,255,.45);background:rgba(148,170,255,.1);color:var(--c-accent-vif)}
+.info svg.ic{width:14px;height:14px}
+.tip{position:absolute;z-index:50;top:calc(100% + 8px);left:50%;transform:translate(-50%,4px);width:max-content;max-width:280px;padding:10px 12px;border-radius:12px;background:rgba(6,10,40,.96);border:1px solid rgba(148,170,255,.45);box-shadow:var(--o-2);font-size:var(--t-legende);font-weight:500;line-height:1.45;color:#fff;text-transform:none;letter-spacing:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--duree) var(--courbe),transform var(--duree) var(--courbe)}
+.tip-droite{left:auto;right:-8px;transform:translate(0,4px)}
+.info:hover+.tip,.info:focus-visible+.tip,.info:focus+.tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.info:hover+.tip-droite,.info:focus-visible+.tip-droite,.info:focus+.tip-droite{transform:translate(0,0)}
+.info-zone.statique{position:static}
+.tip-panneau{left:0;right:0;top:auto;bottom:calc(100% + 8px);width:auto;max-width:none;transform:translateY(4px)}
+.info:hover+.tip-panneau,.info:focus-visible+.tip-panneau,.info:focus+.tip-panneau{transform:none}
+
+/* ===== En-tête de page ===== */
+.entete{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--e-3);flex-wrap:wrap;margin-bottom:var(--e-3)}
+.surtitre{font-size:var(--t-legende);font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--c-menthe);text-shadow:0 0 14px rgba(92,255,193,.5)}
+h1{font-family:var(--f-titre);font-size:var(--t-titre);font-weight:600;letter-spacing:.03em;line-height:1.15;margin:6px 0 var(--e-1);text-shadow:0 0 30px rgba(148,170,255,.35)}
+.sous-titre{font-size:var(--t-legende);color:var(--c-texte-2)}
+.hero{display:flex;align-items:center;gap:var(--e-2);flex-wrap:wrap;padding:var(--e-2) var(--e-3);margin-bottom:var(--e-3)}
+.hero-phrase{font-size:var(--t-sous-titre);font-weight:500;line-height:1.3}
+.hero-phrase b{font-weight:700;color:#fff}
+
+/* ===== Alertes ===== */
+.alerte{display:flex;align-items:flex-start;gap:12px;padding:12px var(--e-2);margin-bottom:var(--e-2);border-radius:var(--r-2);font-size:14px;line-height:1.45;border:1px solid}
+.alerte svg.ic{margin-top:1px}
+.alerte-rouge{background:rgba(255,77,106,.12);border-color:rgba(255,77,106,.6);color:#FFD1DA}
+.alerte-info{background:rgba(90,184,255,.1);border-color:rgba(90,184,255,.45);color:#D6ECFF}
+.alerte-corps{flex:1}
+.alerte ul{margin:6px 0 0;padding-left:18px}
+.alerte summary{cursor:pointer;font-weight:600}
+
+/* ===== Cartes KPI ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e-3);margin-bottom:var(--e-3)}
+.kpi{container-type:inline-size;position:relative;display:flex;flex-direction:column;gap:12px;padding:var(--e-3);transition:transform var(--duree) var(--courbe),box-shadow var(--duree) var(--courbe),border-color var(--duree) var(--courbe)}
+.kpi:hover{transform:translateY(-4px);box-shadow:var(--o-2),0 0 32px rgba(148,170,255,.28);border-color:rgba(148,170,255,.5)}
+.kpi-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e-1)}
+.kpi-libelle{font-size:var(--t-legende);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--c-texte-2)}
+.kpi-chiffre{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.kpi-valeur{font-size:min(var(--t-chiffre),21cqi);font-weight:600;line-height:1;letter-spacing:-.02em;text-shadow:0 0 28px rgba(148,170,255,.45)}
+.kpi-unite{font-size:var(--t-legende);font-weight:600;color:var(--c-texte-2)}
+.kpi-jauge{position:relative;height:8px;border-radius:var(--r-rond);background:rgba(148,170,255,.14);overflow:visible}
+.kpi-rempli{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:var(--r-rond);background:var(--c-accent);box-shadow:0 0 14px var(--c-accent);transition:width 900ms var(--courbe)}
+.kpi[data-statut="vert"] .kpi-rempli{background:linear-gradient(90deg,var(--c-jade),var(--c-vert));box-shadow:0 0 14px var(--c-vert)}
+.kpi[data-statut="orange"] .kpi-rempli{background:linear-gradient(90deg,#FF8A00,var(--c-orange));box-shadow:0 0 14px var(--c-orange)}
+.kpi[data-statut="rouge"] .kpi-rempli{background:linear-gradient(90deg,#FF2D55,var(--c-rouge));box-shadow:0 0 14px var(--c-rouge)}
+.kpi[data-statut="neutre"] .kpi-rempli{background:linear-gradient(90deg,var(--c-accent),var(--c-menthe));box-shadow:0 0 14px var(--c-menthe)}
+.kpi-repere{position:absolute;top:-4px;width:2px;height:16px;border-radius:2px;background:rgba(255,255,255,.75);transform:translateX(-1px)}
+.kpi-pied{display:flex;align-items:center;justify-content:space-between;gap:var(--e-1);flex-wrap:wrap}
+.kpi-note{font-size:var(--t-legende);color:var(--c-texte-3)}
+.kpi.eclat,.bloc.eclat{animation:eclat 2s ease-out}
+@keyframes eclat{0%{box-shadow:0 0 0 2px var(--c-menthe),0 0 48px rgba(92,255,193,.8)}100%{box-shadow:var(--o-1)}}
+
+/* ===== Blocs graphiques ===== */
+.grille{display:grid;gap:var(--e-3);margin-bottom:var(--e-3)}
+.grille-jauge{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.grille-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bloc{padding:var(--e-3);display:flex;flex-direction:column;gap:var(--e-2);min-width:0}
+.bloc-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e-1);flex-wrap:wrap}
+h2{font-size:var(--t-sous-titre);font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.bloc-legende{font-size:var(--t-legende);color:var(--c-texte-3)}
+.graphe{width:100%;min-width:0}
+.g-jauge{height:340px}
+.g-carte{height:480px}
+.g-radar{height:400px}
+.g-tendance{height:380px}
+
+/* ===== Points d'attention ===== */
+.points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.points li{display:flex;gap:12px;align-items:flex-start;padding:14px var(--e-2);border-radius:var(--r-2);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:15px;line-height:1.5}
+.points .statut{margin-top:1px}
+
+/* ===== Tableau ===== */
+.filtres{display:flex;gap:12px;flex-wrap:wrap}
+.champ{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:var(--r-rond);background:rgba(0,10,46,.6);border:1px solid var(--verre-bord)}
+.champ input,.champ select{background:transparent;border:0;min-height:38px;font-size:14px;min-width:0}
+.champ select option{background:#0a0f33;color:#fff}
+.champ:focus-within{border-color:var(--c-accent);box-shadow:0 0 0 2px rgba(148,170,255,.35)}
+.tableau{width:100%;border-collapse:collapse;font-size:14px}
+.tableau th{position:sticky;top:0;text-align:left;font-size:var(--t-legende);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texte-2);padding:10px 12px;border-bottom:1px solid var(--verre-bord);background:rgba(0,10,46,.6)}
+.tableau td{padding:12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.tableau tbody tr{transition:background var(--duree) var(--courbe)}
+.tableau tbody tr:hover{background:rgba(148,170,255,.08)}
+.tableau .d{text-align:right}
+.tableau-client{font-weight:600}
+.tableau-ville{display:block;font-size:var(--t-legende);color:var(--c-texte-3);font-weight:400}
+.vide-tableau{padding:var(--e-3);text-align:center;color:var(--c-texte-2)}
+
+/* ===== États de l'écran ===== */
+.etat-ecran{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--e-2);padding:var(--e-6) var(--e-3);min-height:420px}
+.etat-ecran h2{font-family:var(--f-titre);font-weight:600}
+.etat-ecran p{max-width:560px;color:var(--c-texte-2)}
+.zone-depot{width:min(640px,100%);border:2px dashed rgba(148,170,255,.55);border-radius:var(--r-3);padding:var(--e-5) var(--e-3);display:flex;flex-direction:column;align-items:center;gap:var(--e-2);transition:border-color var(--duree),background var(--duree)}
+.zone-depot svg.ic{width:48px;height:48px;color:var(--c-menthe);filter:drop-shadow(0 0 12px rgba(92,255,193,.7))}
+.depot-actif .zone-depot,.zone-depot.actif{border-color:var(--c-menthe);background:rgba(92,255,193,.08)}
+.boutons-ligne{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.voile-depot{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(4,5,15,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:var(--t-sous-titre);font-weight:600;pointer-events:none}
+.depot-actif .voile-depot{display:flex}
+.squelette{border-radius:var(--r-3);background:linear-gradient(100deg,rgba(148,170,255,.08) 30%,rgba(148,170,255,.2) 50%,rgba(148,170,255,.08) 70%);background-size:300% 100%;animation:brille 1.4s linear infinite;border:1px solid rgba(148,170,255,.15)}
+@keyframes brille{0%{background-position:100% 0}100%{background-position:0 0}}
+.squelette-grille{display:grid;gap:var(--e-3)}
+.sq-kpis{grid-template-columns:repeat(4,1fr)}
+.sq-kpi{height:180px}
+.sq-graphes{grid-template-columns:5fr 7fr}
+.sq-graphe{height:420px}
+
+/* ===== Toasts ===== */
+.toasts{position:fixed;right:var(--e-3);bottom:var(--e-3);z-index:90;display:flex;flex-direction:column;gap:var(--e-1);max-width:min(420px,calc(100vw - 32px))}
+.toast{display:flex;align-items:flex-start;gap:12px;padding:14px var(--e-2);border-radius:var(--r-2);background:var(--verre-fort);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);border:1px solid rgba(92,255,193,.55);box-shadow:var(--o-2),0 0 24px rgba(92,255,193,.25);font-size:14px;animation:entree 260ms var(--courbe)}
+.toast svg.ic{color:var(--c-menthe)}
+.toast[data-type="erreur"]{border-color:rgba(255,77,106,.7)}
+.toast[data-type="erreur"] svg.ic{color:var(--c-rouge)}
+.toast[data-type="info"]{border-color:rgba(90,184,255,.6)}
+.toast[data-type="info"] svg.ic{color:var(--c-bleu)}
+@keyframes entree{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ===== Fenêtre de confirmation ===== */
+dialog{border:1px solid var(--verre-bord);border-radius:var(--r-3);padding:var(--e-4);max-width:min(480px,calc(100vw - 32px));background:rgba(6,10,40,.92);color:#fff;box-shadow:var(--o-2),0 0 48px rgba(148,170,255,.25);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou)}
+dialog::backdrop{background:rgba(2,3,12,.65);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog h2{font-family:var(--f-titre);margin-bottom:12px}
+dialog p{color:var(--c-texte-2);margin-bottom:var(--e-3)}
+.dialogue-boutons{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+
+/* ===== Bulles des graphiques ===== */
+.bulle{display:flex;flex-direction:column;gap:4px;min-width:180px;font-family:var(--f-texte)}
+.bulle-titre{font-weight:700;font-size:14px;margin-bottom:2px}
+.bulle-ligne{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.85)}
+.bulle-ligne strong{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
+.bulle-point{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* ===== Responsive ===== */
+@media (max-width:1279px){
+  .kpis,.sq-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1099px){
+  .grille-jauge,.grille-2,.sq-graphes{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:699px){
+  :root{--t-titre:30px;--t-sous-titre:20px}
+  .menu{display:none}
+  main,.app.rail main{margin-left:0;padding:96px var(--e-2) 112px}
+  .kpis,.sq-kpis{grid-template-columns:minmax(0,1fr)}
+  .bande-mobile{display:block;position:fixed;top:0;left:0;right:0;z-index:30;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:rgba(4,6,24,.72);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);border-bottom:1px solid var(--verre-bord)}
+  .bande-mobile .sync{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0;background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bande-mobile .sync-titre .txt,.bande-mobile .sync-infos{display:none}
+  .bande-mobile .sync-ligne{flex:1 1 auto}
+  .bande-mobile .sync-boutons{flex-direction:row;flex:1 1 100%}
+  .bande-mobile .sync-boutons .btn{min-height:36px;font-size:12px}
+  .bande-mobile .sync-aide{display:none}
+  .bande-mobile .pastille{flex:1 1 100%}
+  .onglets-bas{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:30;padding:6px;border-radius:var(--r-3)}
+  .onglets-bas a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;border-radius:var(--r-2);color:var(--c-texte-2);text-decoration:none;font-size:11px;font-weight:600;text-align:center;line-height:1.1;padding:4px 2px}
+  .onglets-bas a[aria-current="page"]{color:#fff;background:rgba(148,170,255,.22);box-shadow:var(--o-lueur)}
+  .onglets-bas a[aria-current="page"] svg.ic{color:var(--c-menthe)}
+  .toasts{left:12px;right:12px;bottom:96px}
+  .g-carte{height:420px}
+  .g-jauge{height:300px}
+  .tableau thead{display:none}
+  .tableau,.tableau tbody,.tableau tr,.tableau td{display:block;width:100%}
+  .tableau tr{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+  .tableau td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}
+  .tableau td::before{content:attr(data-libelle);color:var(--c-texte-3);font-size:var(--t-legende);text-align:left}
+  .tableau td.d{text-align:right}
+  .hero{padding:var(--e-2)}
+  .entete .btn-principal{width:100%}
+}
+
+/* ===== Réduire les animations ===== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .kpi:hover,.btn:hover,.nav a:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<div id="anti-cadre" role="alert">Cette application ne peut pas s'afficher à l'intérieur d'une autre page. Ouvrez-la directement dans votre navigateur.</div>
+
+<!-- Icônes SVG intégrées (aucune image externe) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="dg-marque" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5CFFC1"/><stop offset="1" stop-color="#94AAFF"/></linearGradient>
+  </defs>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-bobine" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M8 3v18M16 3v18M8 7l8 3M8 11l8 3M8 15l8 3"/></symbol>
+  <symbol id="i-cintre" viewBox="0 0 24 24"><path d="M10 6a2 2 0 1 1 3 1.7c-.7.4-1 1-1 1.8V11M12 11l-8.6 6.3c-.7.5-.3 1.7.6 1.7h16c.9 0 1.3-1.2.6-1.7L12 11z"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M9.5 20v-5h5v5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 3.5V8h4.5M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20.5V16h-4.5"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.2h.01"/></symbol>
+  <symbol id="i-critique" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9.5 9.5l5 5M14.5 9.5l-5 5"/></symbol>
+  <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M4 19.5h16"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-filtre" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></symbol>
+  <symbol id="i-recharger" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
+</svg>
+
+<canvas id="fond" aria-hidden="true"></canvas>
+<div class="voile-depot" aria-hidden="true">Déposez votre fichier Excel ici</div>
+
+<div class="app" id="app">
+  <!-- Menu latéral (ordinateur) -->
+  <aside class="menu verre" id="menu" aria-label="Menu principal">
+    <div class="marque">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l15 34H26l-6-14-6 14H5z" fill="none" stroke="url(#dg-marque)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="17" r="2.6" fill="#5CFFC1"/></svg>
+      <div class="marque-texte">ATLAS<br>DISTRIBUTION<small>Trésorerie · BFR</small></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Périmètres"></nav>
+    <div id="emplacement-sync-menu"></div>
+    <div class="menu-bas">
+      <button type="button" class="btn btn-fantome" id="btn-effacer" title="Effacer mes données"><svg class="ic" aria-hidden="true"><use href="#i-corbeille"/></svg><span class="txt">Effacer mes données</span></button>
+      <button type="button" class="btn btn-fantome btn-icone btn-replier" id="btn-replier" aria-label="Replier le menu" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </div>
+  </aside>
+
+  <!-- Bande compacte (téléphone) -->
+  <div class="bande-mobile" id="bande-mobile"><div id="emplacement-sync-mobile"></div></div>
+
+  <!-- Panneau de synchronisation (déplacé entre le menu et la bande mobile) -->
+  <section class="sync" id="panneau-sync" aria-label="Synchronisation avec le fichier Excel">
+    <div class="sync-icone-rail" id="sync-icone-rail" role="img" aria-label="État de la synchronisation"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg><span class="point" id="sync-point-rail"></span></div>
+    <div class="sync-ligne">
+      <span class="sync-titre"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg><span class="txt">Synchronisation</span></span>
+      <button type="button" class="interrupteur" id="sync-interrupteur" role="switch" aria-checked="true" aria-label="Synchronisation automatique"></button>
+    </div>
+    <div class="pastille" id="sync-pastille" data-etat="gris" role="status" aria-live="polite">
+      <span class="point" aria-hidden="true"></span>
+      <span class="pastille-texte"><strong id="sync-texte">Aucun fichier connecté</strong><span id="sync-raison" class="masque"></span></span>
+    </div>
+    <dl class="sync-infos">
+      <dt>Fichier</dt><dd id="sync-fichier">—</dd>
+      <dt>Mise à jour</dt><dd id="sync-heure" class="num">—</dd>
+      <dt>Mode</dt><dd><span id="sync-mode">—</span><span class="info-zone statique"><button type="button" class="info" aria-describedby="tip-mode" aria-label="Explication du mode"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button><span class="tip tip-panneau" role="tooltip" id="tip-mode">Direct : suivi du fichier toutes les 2 s (Chrome ou Edge). En ligne : relecture de donnees.xlsx (GitHub peut mettre jusqu'à 10 minutes pour publier une nouvelle version du fichier). Import : chargement manuel.</span></span></dd>
+    </dl>
+    <p class="sync-aide masque" id="sync-aide">Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.</p>
+    <div class="sync-boutons">
+      <button type="button" class="btn btn-orange masque" id="btn-reconnecter"><svg class="ic" aria-hidden="true"><use href="#i-recharger"/></svg>Reconnecter</button>
+      <button type="button" class="btn btn-secondaire" id="btn-connecter"><svg class="ic" aria-hidden="true"><use href="#i-lien"/></svg>Connecter mon fichier Excel</button>
+      <button type="button" class="btn btn-fantome" id="btn-importer"><svg class="ic" aria-hidden="true"><use href="#i-import"/></svg>Importer un fichier</button>
+    </div>
+  </section>
+
+  <main id="contenu" tabindex="-1">
+    <header class="entete">
+      <div>
+        <p class="surtitre">Créances clients · Recouvrement · BFR</p>
+        <h1 id="titre-page">Vue globale</h1>
+        <p class="sous-titre num" id="sous-titre-page">Chargement des données…</p>
+      </div>
+      <button type="button" class="btn btn-principal" id="btn-exporter" disabled><svg class="ic" aria-hidden="true"><use href="#i-telecharger"/></svg>Exporter le tableau</button>
+    </header>
+
+    <div class="alerte alerte-rouge masque" id="alerte-format" role="alert">
+      <svg class="ic" aria-hidden="true"><use href="#i-critique"/></svg>
+      <div class="alerte-corps" id="alerte-format-texte"></div>
+      <button type="button" class="btn btn-fantome" id="btn-alerte-reessayer">Réessayer</button>
+    </div>
+    <div class="alerte alerte-info masque" id="alerte-info">
+      <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
+      <details class="alerte-corps"><summary id="alerte-info-resume"></summary><ul id="alerte-info-liste"></ul></details>
+    </div>
+
+    <!-- État : chargement -->
+    <section id="ecran-chargement" aria-label="Chargement" aria-busy="true">
+      <div class="squelette-grille sq-kpis"><div class="squelette sq-kpi"></div><div class="squelette sq-kpi"></div><div class="squelette sq-kpi"></div><div class="squelette sq-kpi"></div></div>
+      <div class="squelette-grille sq-graphes" style="margin-top:24px"><div class="squelette sq-graphe"></div><div class="squelette sq-graphe"></div></div>
+    </section>
+
+    <!-- État : vide -->
+    <section id="ecran-vide" class="etat-ecran verre masque" aria-labelledby="vide-titre">
+      <div class="zone-depot" id="zone-depot">
+        <svg class="ic" aria-hidden="true"><use href="#i-fichier"/></svg>
+        <h2 id="vide-titre">Connectez votre fichier Excel</h2>
+        <p>Glissez votre fichier ici, ou choisissez-le. Il est lu uniquement dans votre navigateur : aucune donnée n'est envoyée sur Internet.</p>
+        <div class="boutons-ligne">
+          <button type="button" class="btn btn-principal" id="btn-vide-connecter"><svg class="ic" aria-hidden="true"><use href="#i-lien"/></svg><span id="btn-vide-libelle">Connecter mon fichier Excel</span></button>
+          <button type="button" class="btn btn-secondaire" id="btn-vide-importer"><svg class="ic" aria-hidden="true"><use href="#i-import"/></svg>Importer un fichier</button>
+        </div>
+        <p class="sync-aide masque" id="vide-aide">Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.</p>
+        <p class="bloc-legende">Formats acceptés : .xlsx (recommandé), .xlsm, .xls, .csv · 10 Mo maximum</p>
+      </div>
+    </section>
+
+    <!-- État : erreur -->
+    <section id="ecran-erreur" class="etat-ecran verre masque" role="alert" aria-labelledby="erreur-titre">
+      <svg class="ic" aria-hidden="true" style="width:48px;height:48px;color:var(--c-rouge)"><use href="#i-critique"/></svg>
+      <h2 id="erreur-titre">Le tableau de bord ne peut pas s'afficher</h2>
+      <p id="erreur-texte"></p>
+      <div class="boutons-ligne">
+        <button type="button" class="btn btn-principal" id="btn-reessayer"><svg class="ic" aria-hidden="true"><use href="#i-recharger"/></svg>Réessayer</button>
+        <button type="button" class="btn btn-secondaire" id="btn-erreur-importer"><svg class="ic" aria-hidden="true"><use href="#i-import"/></svg>Importer un fichier</button>
+      </div>
+    </section>
+
+    <!-- État : succès (tableau de bord) -->
+    <section id="tableau-de-bord" class="masque" aria-labelledby="titre-page">
+      <div class="hero verre" id="hero">
+        <span class="statut" id="hero-statut" data-statut="neutre"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>—</span></span>
+        <p class="hero-phrase" id="hero-phrase">—</p>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grille grille-jauge">
+        <section class="bloc verre" aria-labelledby="t-jauge">
+          <div class="bloc-tete">
+            <h2 id="t-jauge">Taux de recouvrement</h2>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="statut" id="jauge-statut" data-statut="neutre"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>—</span></span>
+              <span class="info-zone"><button type="button" class="info" aria-describedby="tip-taux" aria-label="Formule du taux de recouvrement"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button><span class="tip tip-droite" role="tooltip" id="tip-taux">Taux de recouvrement = montant encaissé ÷ montant facturé, sur les seules factures échues à la date de clôture.</span></span>
+            </div>
+          </div>
+          <div class="graphe g-jauge" id="g-jauge" role="img" aria-label="Jauge du taux de recouvrement"></div>
+          <p class="bloc-legende num" id="jauge-pied">—</p>
+        </section>
+        <section class="bloc verre" aria-labelledby="t-carte">
+          <div class="bloc-tete">
+            <h2 id="t-carte">Chiffre d'affaires par ville</h2>
+            <span class="bloc-legende">CA TTC des 12 mois · K MAD</span>
+          </div>
+          <div class="graphe g-carte" id="g-carte" role="img" aria-label="Carte du Maroc : chiffre d'affaires par ville"></div>
+          <p class="bloc-legende num" id="carte-pied">—</p>
+        </section>
+      </div>
+
+      <div class="grille grille-2">
+        <section class="bloc verre" id="bloc-radar-dso" aria-labelledby="t-radar-dso">
+          <div class="bloc-tete">
+            <h2 id="t-radar-dso">Répartition du DSO par ancienneté</h2>
+            <span class="info-zone"><button type="button" class="info" aria-describedby="tip-radar-dso" aria-label="Explication de la répartition du DSO"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button><span class="tip tip-droite" role="tooltip" id="tip-radar-dso">Jours de DSO par tranche = encours de la tranche ÷ CA TTC de la période × nombre de jours. La somme des 5 tranches est égale au DSO.</span></span>
+          </div>
+          <div class="graphe g-radar" id="g-radar-dso" role="img" aria-label="Radar de répartition du DSO par tranche d'ancienneté"></div>
+        </section>
+        <section class="bloc verre masque" id="bloc-tendance" aria-labelledby="t-tendance">
+          <div class="bloc-tete">
+            <h2 id="t-tendance">Construction du DSO par mois de facturation</h2>
+            <span class="info-zone"><button type="button" class="info" aria-describedby="tip-tendance" aria-label="Explication de la courbe"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button><span class="tip tip-droite" role="tooltip" id="tip-tendance">Cumul, mois par mois, des jours de DSO portés par les factures émises ce mois-là (solde restant dû ÷ CA de la période × jours). Le dernier point est égal au DSO. Le fichier ne contient pas les dates d'encaissement : un DSO historique ne peut pas être reconstitué.</span></span>
+          </div>
+          <div class="graphe g-tendance" id="g-tendance" role="img" aria-label="Courbe cumulée du DSO par mois de facturation"></div>
+        </section>
+        <section class="bloc verre masque" id="bloc-radar-impact" aria-labelledby="t-radar-impact">
+          <div class="bloc-tete">
+            <h2 id="t-radar-impact">Indice d'impact par client</h2>
+            <span class="info-zone"><button type="button" class="info" aria-describedby="tip-impact" aria-label="Formule de l'indice d'impact"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button><span class="tip tip-droite" role="tooltip" id="tip-impact">Indice d'impact = part de l'encours total de l'entreprise × DSO du client ÷ DSO cible × 100. Orange à partir de 5, rouge à partir de 8.</span></span>
+          </div>
+          <div class="graphe g-radar" id="g-radar-impact" role="img" aria-label="Radar de l'indice d'impact par client"></div>
+        </section>
+        <section class="bloc verre" id="bloc-points" aria-labelledby="t-points">
+          <div class="bloc-tete"><h2 id="t-points">Points d'attention</h2><span class="bloc-legende">Rédigés automatiquement à partir des chiffres</span></div>
+          <ol class="points" id="points"></ol>
+        </section>
+      </div>
+
+      <section class="bloc verre" aria-labelledby="t-tableau">
+        <div class="bloc-tete">
+          <h2 id="t-tableau">Clients classés par indice d'impact</h2>
+          <div class="filtres">
+            <label class="champ"><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg><span class="sr">Rechercher un client</span><input type="search" id="filtre-recherche" placeholder="Rechercher un client" maxlength="60" autocomplete="off"></label>
+            <label class="champ"><svg class="ic" aria-hidden="true"><use href="#i-filtre"/></svg><span class="sr">Filtrer par statut</span><select id="filtre-statut"><option value="tous">Tous les clients</option><option value="alerte">À surveiller ou critiques</option><option value="rouge">Critiques seulement</option></select></label>
+          </div>
+        </div>
+        <p class="bloc-legende" id="table-compte" aria-live="polite"></p>
+        <div>
+          <table class="tableau">
+            <thead><tr><th scope="col">Client</th><th scope="col" class="d">CA (K MAD)</th><th scope="col" class="d">Encours (K MAD)</th><th scope="col" class="d">&gt; 90 j (K MAD)</th><th scope="col" class="d">DSO</th><th scope="col" class="d">Indice d'impact</th><th scope="col">Statut DSO</th></tr></thead>
+            <tbody id="table-corps"></tbody>
+          </table>
+          <p class="vide-tableau masque" id="table-vide">Aucun client ne correspond à ces filtres.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Barre d'onglets (téléphone) -->
+  <nav class="onglets-bas verre" id="onglets-bas" aria-label="Périmètres"></nav>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<dialog id="dialogue" aria-labelledby="dialogue-titre" aria-describedby="dialogue-texte">
+  <h2 id="dialogue-titre"></h2>
+  <p id="dialogue-texte"></p>
+  <div class="dialogue-boutons">
+    <button type="button" class="btn btn-fantome" id="dialogue-annuler">Annuler</button>
+    <button type="button" class="btn btn-principal" id="dialogue-ok">Confirmer</button>
+  </div>
+</dialog>
+
+<input type="file" id="entree-fichier" class="sr" accept=".xlsx,.xlsm,.xls,.csv" tabindex="-1" aria-hidden="true">
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   SÉCURITÉ (1/2) : protection contre l'affichage dans une fausse page
+   ===================================================================== */
+var encadre = false;
+try { encadre = window.self !== window.top; } catch (e) { encadre = true; }
+if (encadre) { document.documentElement.classList.add('encadre'); return; }
+document.documentElement.classList.remove('pre');
+
+/* =====================================================================
+   CONFIGURATION
+   ===================================================================== */
+
+// Contrat de format : toute la lecture et toute la validation passent par cet objet.
+const FORMAT_ATTENDU = Object.freeze({
+  factures: Object.freeze({
+    onglet: 'Data',
+    synonymesOnglet: ['data', 'factures', 'donnees', 'donnees factures', 'creances'],
+    colonnes: Object.freeze([
+      { cle: 'bu', nom: 'BU', type: 'texte', obligatoire: true, synonymes: ['bu', 'business unit', 'activite', 'division'] },
+      { cle: 'client', nom: 'Client', type: 'texte', obligatoire: true, synonymes: ['client', 'nom du client', 'nom client', 'raison sociale'] },
+      { cle: 'facture', nom: 'N° de facture', type: 'texte', obligatoire: false, synonymes: ['n° de facture', 'n° facture', 'no de facture', 'numero de facture', 'num facture', 'facture', 'reference facture'] },
+      { cle: 'date', nom: 'Date de facture', type: 'date', obligatoire: true, synonymes: ['date de facture', 'date facture', 'date d\'emission', 'date'] },
+      { cle: 'montant', nom: 'Montant TTC', type: 'nombre', obligatoire: true, synonymes: ['montant ttc', 'montant', 'montant facture', 'total ttc'] },
+      { cle: 'conditions', nom: 'Conditions (j)', type: 'nombre', obligatoire: false, synonymes: ['conditions (j)', 'conditions', 'delai de paiement', 'delai (j)'] },
+      { cle: 'echeance', nom: 'Date d\'échéance', type: 'date', obligatoire: true, synonymes: ['date d\'echeance', 'echeance', 'date echeance', 'date limite de paiement'] },
+      { cle: 'encaisse', nom: 'Montant encaissé', type: 'nombre', obligatoire: true, synonymes: ['montant encaisse', 'encaisse', 'montant regle', 'reglement', 'montant paye'] }
+    ])
+  }),
+  clients: Object.freeze({
+    onglet: 'Data (bloc « Référentiel clients ») ou onglet Clients',
+    synonymesOnglet: ['clients', 'referentiel', 'referentiel clients'],
+    colonnes: Object.freeze([
+      { cle: 'client', nom: 'Client', type: 'texte', obligatoire: true, synonymes: ['client', 'nom du client', 'nom client'] },
+      { cle: 'bu', nom: 'Business Unit', type: 'texte', obligatoire: false, synonymes: ['business unit', 'bu'] },
+      { cle: 'ville', nom: 'Ville', type: 'texte', obligatoire: true, synonymes: ['ville', 'localite', 'city'] },
+      { cle: 'conditions', nom: 'Conditions (j)', type: 'nombre', obligatoire: false, synonymes: ['conditions (j)', 'conditions', 'delai de paiement'] }
+    ])
+  }),
+  parametres: Object.freeze({
+    onglet: 'Accueil',
+    synonymesOnglet: ['accueil', 'parametres', 'parametre'],
+    cloture: ['date de cloture', 'cloture'],
+    debut: ['debut de la periode (12 mois glissants)', 'debut de la periode']
+  }),
+  seuils: Object.freeze({
+    onglet: 'Tableau de bord',
+    synonymesOnglet: ['tableau de bord', 'parametres kpi', 'benchmarks'],
+    libelles: Object.freeze({
+      'dso cible (optimal)': 'cible',
+      'dso : seuil d\'alerte rouge': 'dsoRouge',
+      'taux de recouvrement : seuil vert': 'tauxVert',
+      'taux de recouvrement : seuil rouge': 'tauxRouge',
+      'retard moyen (add) : seuil vert': 'addVert',
+      'retard moyen (add) : seuil rouge': 'addRouge',
+      'creances > 90 j : seuil vert': 'p90Vert',
+      'creances > 90 j : seuil rouge': 'p90Rouge',
+      'indice d\'impact : seuil orange': 'impactOrange',
+      'indice d\'impact : seuil rouge': 'impactRouge'
+    })
+  })
+});
+
+// Seuils par défaut (benchmarks du fichier, utilisés si l'onglet « Tableau de bord » est absent)
+const SEUILS_DEFAUT = Object.freeze({ cible: 60, dsoRouge: 90, tauxVert: 0.9, tauxRouge: 0.8, addVert: 10, addRouge: 20, p90Vert: 0.05, p90Rouge: 0.15, impactOrange: 5, impactRouge: 8 });
+
+// Limites de sécurité appliquées au fichier à chaque lecture
+const LIMITES = Object.freeze({ tailleMax: 10 * 1024 * 1024, lignesMax: 50000, colonnesMax: 200, texteMax: 200, extensions: ['xlsx', 'xlsm', 'xls', 'csv'] });
+const NOMS_INTERDITS = Object.freeze(['__proto__', 'constructor', 'prototype']);
+
+// Périmètres du menu : Global + 3 Business Units
+const PERIMETRES = Object.freeze([
+  { id: 'global', nom: 'Vue globale', menu: 'Global', court: 'Global', motCle: null, icone: 'i-globe', num: '' },
+  { id: 'filature', nom: 'Filature & Tissage', menu: 'Filature & Tissage', court: 'Filature', motCle: 'filature', icone: 'i-bobine', num: 'BU 1' },
+  { id: 'confection', nom: 'Confection & Prêt-à-porter', menu: 'Confection & Prêt-à-porter', court: 'Confection', motCle: 'confection', icone: 'i-cintre', num: 'BU 2' },
+  { id: 'linge', nom: 'Linge de maison & Export', menu: 'Linge de maison & Export', court: 'Linge', motCle: 'linge', icone: 'i-maison', num: 'BU 3' }
+]);
+
+// Couleurs utilisées par les graphiques (mêmes valeurs que le design system)
+const COULEURS = Object.freeze({ accent: '#94AAFF', accentVif: '#BFCBFF', menthe: '#5CFFC1', jade: '#2EE6A0', os: '#EAFFF2', vert: '#2CFF8F', orange: '#FFB627', rouge: '#FF4D6A', bleu: '#5AB8FF', violet: '#C79BFF', texte: '#FFFFFF', texte2: 'rgba(255,255,255,0.82)', texte3: 'rgba(255,255,255,0.66)', grille: 'rgba(148,170,255,0.16)' });
+const COULEURS_BU = Object.freeze({ filature: '#5AB8FF', confection: '#C79BFF', linge: '#FFB627' });
+
+// Coordonnées des villes (longitude, latitude)
+const VILLES = Object.freeze({
+  'tanger': [-5.81, 35.77], 'tanger med': [-5.50, 35.89], 'tetouan': [-5.37, 35.57], 'fes': [-5.00, 34.03], 'el jadida': [-8.50, 33.23],
+  'nador': [-2.93, 35.17], 'beni mellal': [-6.35, 32.34], 'sale': [-6.80, 34.05], 'azrou': [-5.22, 33.44], 'casablanca': [-7.59, 33.57],
+  'marrakech': [-7.99, 31.63], 'rabat': [-6.84, 34.02], 'kenitra': [-6.58, 34.26], 'agadir': [-9.60, 30.43], 'safi': [-9.24, 32.30],
+  'essaouira': [-9.77, 31.51], 'oujda': [-1.91, 34.68], 'dakhla': [-15.96, 23.68], 'laayoune': [-13.20, 27.15], 'meknes': [-5.55, 33.89],
+  'mohammedia': [-7.38, 33.69], 'ouarzazate': [-6.91, 30.92], 'errachidia': [-4.42, 31.93], 'guelmim': [-10.06, 28.99], 'al hoceima': [-3.93, 35.25],
+  'larache': [-6.16, 35.19], 'settat': [-7.62, 33.00], 'khouribga': [-6.91, 32.88], 'taza': [-4.01, 34.21], 'tiznit': [-9.73, 29.70],
+  'boujdour': [-14.48, 26.13], 'smara': [-11.67, 26.74], 'lagouira': [-17.05, 20.85], 'ifrane': [-5.11, 33.53], 'berrechid': [-7.59, 33.27],
+  'nouaceur': [-7.58, 33.37], 'tan-tan': [-11.10, 28.44], 'tan tan': [-11.10, 28.44], 'midelt': [-4.73, 32.68], 'khemisset': [-6.07, 33.82]
+});
+
+// Contour du Maroc, de Tanger à Lagouira, sans frontière interne (simplifié, intégré au fichier)
+const CONTOUR_MAROC = [[-5.92,35.79],[-5.80,35.81],[-5.60,35.85],[-5.40,35.92],[-5.32,35.87],[-5.28,35.70],[-5.24,35.57],[-5.10,35.42],[-4.80,35.25],[-4.40,35.15],[-4.00,35.23],[-3.70,35.27],[-3.30,35.20],[-3.05,35.32],[-2.95,35.43],[-2.88,35.25],[-2.75,35.12],[-2.40,35.12],[-2.20,35.09],[-1.95,34.95],[-1.75,34.75],[-1.80,34.45],[-1.70,34.10],[-1.78,33.70],[-1.60,33.20],[-1.35,32.80],[-1.20,32.40],[-1.18,32.11],[-1.55,32.05],[-2.40,32.15],[-2.95,31.85],[-3.65,31.65],[-3.65,31.30],[-3.80,30.95],[-4.40,30.70],[-5.10,30.30],[-5.55,29.95],[-6.10,29.70],[-6.80,29.55],[-7.60,29.38],[-8.15,29.00],[-8.67,28.70],[-8.67,27.67],[-8.67,26.00],[-10.50,26.00],[-12.00,26.00],[-12.00,25.00],[-12.00,23.45],[-12.70,23.30],[-13.10,22.95],[-13.15,22.30],[-13.00,21.33],[-15.00,21.33],[-16.95,21.33],[-17.05,20.77],[-17.08,21.00],[-16.95,21.60],[-16.65,22.30],[-16.35,22.60],[-16.20,23.15],[-15.95,23.65],[-15.80,23.95],[-15.40,24.40],[-14.95,24.90],[-14.80,25.40],[-14.50,26.10],[-14.10,26.55],[-13.55,27.00],[-13.20,27.50],[-12.95,27.93],[-12.10,28.10],[-11.40,28.30],[-10.90,28.75],[-10.40,29.10],[-10.10,29.40],[-9.80,29.85],[-9.65,30.35],[-9.85,30.65],[-9.80,31.10],[-9.80,31.45],[-9.65,31.90],[-9.30,32.30],[-9.27,32.55],[-8.90,33.00],[-8.50,33.25],[-8.10,33.45],[-7.60,33.62],[-7.10,33.85],[-6.85,34.05],[-6.60,34.40],[-6.35,34.85],[-6.15,35.20],[-6.02,35.50],[-5.92,35.79]];
+const GEO_MAROC = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Maroc' }, geometry: { type: 'Polygon', coordinates: [CONTOUR_MAROC] } }] };
+
+const PREFS = Object.freeze({ sync: 'atlas.synchronisation', rail: 'atlas.menuReplie' });
+const BD = Object.freeze({ nom: 'atlas-distribution', magasin: 'poignees', cle: 'fichier-connecte' });
+const EST_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
+const EST_LOCAL = ['localhost', '127.0.0.1', '[::1]', '::1'].indexOf(location.hostname) >= 0 || /\.localhost$/.test(location.hostname);
+const EST_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const DIRECT_POSSIBLE = typeof window.showOpenFilePicker === 'function' && !EST_MOBILE;
+const DELAI_A = 2000;
+const DELAI_B = EST_LOCAL ? 3000 : 60000;
+
+const MSG = Object.freeze({
+  biblio: 'Les outils de lecture Excel et de graphiques n\'ont pas pu être chargés. Vérifiez votre connexion Internet, puis cliquez sur « Réessayer ».',
+  illisible: 'Le fichier n\'a pas pu être lu. Vérifiez qu\'il s\'agit bien d\'un fichier Excel enregistré, puis réessayez.',
+  formules: 'Ouvrez le fichier dans Excel et enregistrez-le pour calculer les formules.',
+  modeC: 'Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.'
+});
+
+/* =====================================================================
+   SÉCURITÉ (2/2) : outils sûrs (aucun HTML injecté, aucune exécution de texte)
+   ===================================================================== */
+
+// Erreur destinée à l'utilisateur : message clair en français, sans détail technique
+class ErreurUtilisateur extends Error {}
+
+// Création d'éléments sans jamais interpréter de HTML (textContent uniquement)
+function el(tag, attrs) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const cle of Object.keys(attrs)) {
+      const v = attrs[cle];
+      if (v === null || v === undefined || v === false) continue;
+      if (cle === 'class') n.className = v; else n.setAttribute(cle, v === true ? '' : String(v));
+    }
+  }
+  for (let i = 2; i < arguments.length; i++) {
+    const c = arguments[i];
+    if (c === null || c === undefined) continue;
+    n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  return n;
+}
+function icone(id, classe) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  s.setAttribute('class', 'ic' + (classe ? ' ' + classe : ''));
+  s.setAttribute('aria-hidden', 'true');
+  const u = document.createElementNS(ns, 'use');
+  u.setAttribute('href', '#' + id);
+  s.appendChild(u);
+  return s;
+}
+function $(id) { return document.getElementById(id); }
+
+// Texte venant du fichier : converti en chaîne, nettoyé et tronqué
+function texteSur(v) {
+  if (v === null || v === undefined) return '';
+  let t = String(v).replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+  if (t.length > LIMITES.texteMax) t = t.slice(0, LIMITES.texteMax) + '…';
+  return t;
+}
+
+// Exports : neutralise les cellules qui pourraient être interprétées comme des formules
+function neutraliserCellule(v) {
+  const t = v === null || v === undefined ? '' : String(v);
+  return /^[=+\-−@\t\r\n]/.test(t) ? '\'' + t : t;
+}
+
+// Empreinte SHA-256 (Web Crypto), avec repli si le navigateur ne la propose pas
+async function empreinte(donnees) {
+  const octets = typeof donnees === 'string' ? new TextEncoder().encode(donnees) : new Uint8Array(donnees);
+  if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+    try {
+      const h = await window.crypto.subtle.digest('SHA-256', octets);
+      return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    } catch (e) { /* repli ci-dessous */ }
+  }
+  let a = 0x811c9dc5, b = 0x01000193 ^ octets.length;
+  for (let i = 0; i < octets.length; i++) { a = Math.imul(a ^ octets[i], 16777619) >>> 0; b = Math.imul(b + octets[i], 2654435761) >>> 0; }
+  return 'r' + a.toString(16) + b.toString(16) + octets.length.toString(16);
+}
+
+/* =====================================================================
+   FORMATS FRANÇAIS
+   ===================================================================== */
+const nf0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function enK(v) { return nf0.format(Math.round(v / 1000)); }
+function kMad(v) { return enK(v) + ' K MAD'; }
+function jours(v) { return nf1.format(v) + ' j'; }
+function pct(v) { return nf1.format(v * 100) + ' %'; }
+function signe(v, f) { return (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v)); }
+const ORIGINE = Date.UTC(1899, 11, 30);
+function serieDe(a, m, j) { return Math.round((Date.UTC(a, m - 1, j) - ORIGINE) / 86400000); }
+function dateDe(serie) { return new Date(ORIGINE + serie * 86400000); }
+function dateFr(serie) { const d = dateDe(serie); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear(); }
+const moisFr = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+function heureFr(d) { return String(d.getHours()) + ' h ' + String(d.getMinutes()).padStart(2, '0'); }
+function ilYa(d) {
+  if (!d) return '';
+  const s = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+  if (s < 60) return 'il y a ' + s + ' s';
+  if (s < 3600) return 'il y a ' + Math.floor(s / 60) + ' min';
+  return 'à ' + heureFr(d);
+}
+function pluriel(n, mot, motPluriel) { return n + ' ' + (n > 1 ? (motPluriel || mot + 's') : mot); }
+
+/* =====================================================================
+   LECTURE DES DONNÉES
+   ===================================================================== */
+
+// Normalise un nom d'onglet, de colonne ou de libellé : sans accents, minuscules, espaces simples
+function normaliser(t) {
+  return String(t === null || t === undefined ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[‘’ʼ`]/g, '\'').replace(/[  ]/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// Nombre : 1 234,56 · 1,234.56 · (1 234) · 12 % · cellules vides ou en erreur → null
+function lireNombre(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v === 'boolean' || v === null || v === undefined) return null;
+  let s = String(v).trim();
+  if (!s) return null;
+  let negatif = false, pourcent = false;
+  if (/^\(.*\)$/.test(s)) { negatif = true; s = s.slice(1, -1); }
+  s = s.replace(/−/g, '-');
+  if (/%$/.test(s)) { pourcent = true; s = s.slice(0, -1); }
+  s = s.replace(/[\s  ']/g, '').replace(/(mad|dh|dhs|€|eur|\$)$/i, '');
+  if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (s.indexOf(',') >= 0) {
+    s = s.replace(',', '.');
+  }
+  if (!/^-?\d*\.?\d+(e-?\d+)?$/i.test(s)) return null;
+  let n = Number(s);
+  if (!isFinite(n)) return null;
+  if (negatif) n = -Math.abs(n);
+  if (pourcent) n = n / 100;
+  return n;
+}
+
+// Date : numéro de série Excel, jj/mm/aaaa, aaaa-mm-jj → numéro de série (jours)
+function lireDate(v) {
+  if (typeof v === 'number') return v > 0 && v < 2958466 ? Math.floor(v) : null;
+  if (v instanceof Date && !isNaN(v)) return serieDe(v.getFullYear(), v.getMonth() + 1, v.getDate());
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  let m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(s);
+  if (m) {
+    let a = Number(m[3]); if (a < 100) a += 2000;
+    const mo = Number(m[2]), j = Number(m[1]);
+    if (mo >= 1 && mo <= 12 && j >= 1 && j <= 31) return serieDe(a, mo, j);
+    return null;
+  }
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+  if (m) {
+    const mo = Number(m[2]), j = Number(m[3]);
+    if (mo >= 1 && mo <= 12 && j >= 1 && j <= 31) return serieDe(Number(m[1]), mo, j);
+  }
+  return null;
+}
+
+function extensionDe(nom) { const m = /\.([a-z0-9]+)$/i.exec(nom || ''); return m ? m[1].toLowerCase() : ''; }
+
+// Contrôles avant lecture : taille, extension, signature réelle du fichier
+function controlerFichier(octets, nom) {
+  const ext = extensionDe(nom);
+  if (LIMITES.extensions.indexOf(ext) < 0) throw new ErreurUtilisateur('Format non accepté. Seuls les fichiers .xlsx, .xlsm, .xls et .csv sont lus.');
+  if (octets.byteLength > LIMITES.tailleMax) throw new ErreurUtilisateur('Fichier trop volumineux (' + nf1.format(octets.byteLength / 1048576) + ' Mo). La taille maximale est de 10 Mo.');
+  if (octets.byteLength === 0) throw new ErreurUtilisateur('Le fichier est vide.');
+  const t = new Uint8Array(octets, 0, Math.min(octets.byteLength, 4096));
+  const zip = t[0] === 0x50 && t[1] === 0x4B && t[2] === 0x03 && t[3] === 0x04;
+  const ole = t[0] === 0xD0 && t[1] === 0xCF && t[2] === 0x11 && t[3] === 0xE0;
+  if ((ext === 'xlsx' || ext === 'xlsm') && !zip) throw new ErreurUtilisateur('Ce fichier n\'est pas un vrai fichier Excel (.' + ext + ') : son contenu ne correspond pas à son extension.');
+  if (ext === 'xls' && !ole && !zip) throw new ErreurUtilisateur('Ce fichier n\'est pas un vrai fichier Excel (.xls) : son contenu ne correspond pas à son extension.');
+  if (ext === 'csv') {
+    if (zip || ole) throw new ErreurUtilisateur('Ce fichier n\'est pas un vrai fichier .csv : son contenu ne correspond pas à son extension.');
+    for (let i = 0; i < t.length; i++) if (t[i] === 0) throw new ErreurUtilisateur('Ce fichier .csv contient des données binaires : il ne peut pas être lu.');
+  }
+  return ext;
+}
+
+// Lecture du classeur : valeurs uniquement, aucune macro ni formule exécutée
+function lireClasseur(octets, ext) {
+  const options = { cellFormula: true, cellHTML: false, cellText: false, cellDates: false, cellStyles: false, cellNF: false, bookVBA: false, bookFiles: false, bookDeps: false, WTF: false };
+  if (ext === 'csv') {
+    let texte;
+    try { texte = new TextDecoder('utf-8', { fatal: true }).decode(octets); }
+    catch (e) { texte = new TextDecoder('windows-1252').decode(octets); }
+    texte = texte.replace(/^﻿/, '');
+    const premiere = texte.split(/\r?\n/, 1)[0] || '';
+    const sep = (premiere.split(';').length >= premiere.split(',').length) ? ';' : ',';
+    options.type = 'string'; options.FS = sep; options.raw = true;
+    return XLSX.read(texte, options);
+  }
+  options.type = 'array';
+  return XLSX.read(new Uint8Array(octets), options);
+}
+
+// Trouve un onglet par son nom (tolère espaces, majuscules et accents)
+function trouverOnglet(classeur, contrat) {
+  const cibles = [normaliser(contrat.onglet)].concat(contrat.synonymesOnglet || []);
+  for (const nom of classeur.SheetNames) if (cibles.indexOf(normaliser(nom)) >= 0) return nom;
+  return null;
+}
+
+// Feuille → matrice de valeurs (erreurs #N/A, #DIV/0! traitées comme vides et comptées)
+function feuilleEnMatrice(feuille, nomOnglet, stats) {
+  if (!feuille || !feuille['!ref']) return [];
+  const p = XLSX.utils.decode_range(feuille['!ref']);
+  const nbLignes = p.e.r - p.s.r + 1;
+  if (nbLignes > LIMITES.lignesMax) throw new ErreurUtilisateur('L\'onglet « ' + nomOnglet + ' » contient plus de ' + nf0.format(LIMITES.lignesMax) + ' lignes : le fichier est refusé.');
+  const nbCol = Math.min(p.e.c - p.s.c + 1, LIMITES.colonnesMax);
+  const m = [];
+  for (let r = p.s.r; r <= p.e.r; r++) {
+    const ligne = new Array(nbCol).fill(null);
+    for (let c = 0; c < nbCol; c++) {
+      const cel = feuille[XLSX.utils.encode_cell({ r: r, c: p.s.c + c })];
+      if (!cel) continue;
+      if (cel.t === 'e') { stats.erreurs++; continue; }
+      if (cel.v === undefined || cel.v === null) { if (cel.f) stats.formulesSansValeur++; continue; }
+      ligne[c] = cel.t === 'd' ? lireDate(cel.v) : cel.v;
+    }
+    m.push(ligne);
+  }
+  return m;
+}
+
+// Blocs de colonnes contiguës non vides d'une ligne d'en-têtes
+function blocsEntete(ligne) {
+  const blocs = []; let courant = null;
+  for (let c = 0; c < ligne.length; c++) {
+    const v = ligne[c];
+    const plein = v !== null && v !== undefined && String(v).trim() !== '';
+    if (plein) { if (!courant) { courant = { debut: c, fin: c }; blocs.push(courant); } else courant.fin = c; }
+    else courant = null;
+  }
+  return blocs;
+}
+
+// Associe les colonnes d'un bloc aux clés du contrat (Map : jamais d'objet à prototype)
+function associerColonnes(ligne, bloc, colonnes, stats) {
+  const carte = new Map();
+  for (let c = bloc.debut; c <= bloc.fin; c++) {
+    const n = normaliser(ligne[c]);
+    if (NOMS_INTERDITS.indexOf(n) >= 0) { if (stats) stats.colonnesInterdites++; continue; }
+    for (const col of colonnes) {
+      if (carte.has(col.cle)) continue;
+      if (col.synonymes.indexOf(n) >= 0) { carte.set(col.cle, c); break; }
+    }
+  }
+  return carte;
+}
+
+// Cherche la ligne d'en-têtes dans les 10 premières lignes
+function trouverEntete(m, colonnes) {
+  let meilleur = null;
+  for (let r = 0; r < Math.min(10, m.length); r++) {
+    for (const bloc of blocsEntete(m[r])) {
+      const carte = associerColonnes(m[r], bloc, colonnes, null);
+      if (!meilleur || carte.size > meilleur.carte.size) meilleur = { ligne: r, bloc: bloc, carte: carte };
+    }
+  }
+  return meilleur && meilleur.carte.size >= 2 ? meilleur : null;
+}
+
+// Référentiel clients : bloc à droite des factures ou onglet dédié
+function lireReferentiel(classeur, m, entete, nomOnglet, stats) {
+  const ref = new Map();
+  const colonnes = FORMAT_ATTENDU.clients.colonnes;
+  let source = null;
+  if (entete) {
+    const ligne = m[entete.ligne];
+    for (const bloc of blocsEntete(ligne)) {
+      if (bloc.debut === entete.bloc.debut) continue;
+      const carte = associerColonnes(ligne, bloc, colonnes, stats);
+      if (carte.has('client') && carte.has('ville')) { source = { m: m, ligne: entete.ligne, carte: carte }; break; }
+    }
+  }
+  if (!source) {
+    const nom = trouverOnglet(classeur, FORMAT_ATTENDU.clients);
+    if (nom && nom !== nomOnglet) {
+      const m2 = feuilleEnMatrice(classeur.Sheets[nom], nom, stats);
+      const e2 = trouverEntete(m2, colonnes);
+      if (e2 && e2.carte.has('client')) source = { m: m2, ligne: e2.ligne, carte: e2.carte };
+    }
+  }
+  if (!source) return ref;
+  const k = source.carte;
+  for (let r = source.ligne + 1; r < source.m.length; r++) {
+    const l = source.m[r];
+    const client = texteSur(l[k.get('client')]);
+    if (!client || /^(sous[- ])?tota(l|ux)\b/.test(normaliser(client))) continue;
+    ref.set(normaliser(client), {
+      bu: k.has('bu') ? texteSur(l[k.get('bu')]) : '',
+      ville: k.has('ville') ? texteSur(l[k.get('ville')]) : '',
+      conditions: k.has('conditions') ? lireNombre(l[k.get('conditions')]) : null
+    });
+  }
+  return ref;
+}
+
+// Cherche une valeur à droite d'un libellé, dans tout un onglet
+function valeurApresLibelle(m, libelles, lecteur) {
+  for (const ligne of m) {
+    for (let c = 0; c < ligne.length; c++) {
+      if (typeof ligne[c] !== 'string') continue;
+      if (libelles.indexOf(normaliser(ligne[c])) < 0) continue;
+      for (let d = c + 1; d < Math.min(ligne.length, c + 6); d++) {
+        const v = lecteur(ligne[d]);
+        if (v !== null) return v;
+      }
+    }
+  }
+  return null;
+}
+
+function lireSeuils(classeur, stats) {
+  const seuils = Object.assign(Object.create(null), SEUILS_DEFAUT);
+  const nom = trouverOnglet(classeur, FORMAT_ATTENDU.seuils);
+  if (!nom) return seuils;
+  const m = feuilleEnMatrice(classeur.Sheets[nom], nom, stats);
+  const libelles = FORMAT_ATTENDU.seuils.libelles;
+  for (const ligne of m) {
+    for (let c = 0; c < ligne.length; c++) {
+      if (typeof ligne[c] !== 'string') continue;
+      const n = normaliser(ligne[c]);
+      if (!Object.prototype.hasOwnProperty.call(libelles, n)) continue;
+      const cle = libelles[n];
+      for (let d = c + 1; d < Math.min(ligne.length, c + 4); d++) {
+        let v = lireNombre(ligne[d]);
+        if (v === null || v < 0) continue;
+        if ((cle === 'tauxVert' || cle === 'tauxRouge' || cle === 'p90Vert' || cle === 'p90Rouge') && v > 1) v = v / 100;
+        seuils[cle] = v; break;
+      }
+    }
+  }
+  if (!(seuils.cible > 0)) seuils.cible = SEUILS_DEFAUT.cible;
+  return seuils;
+}
+
+// Lecture complète et validation : renvoie le modèle, ou lève une ErreurUtilisateur
+function extraireModele(classeur) {
+  const stats = { erreurs: 0, formulesSansValeur: 0, colonnesInterdites: 0, lignesIgnorees: 0, horsPeriode: 0, doublons: 0, incoherences: 0 };
+  const alertes = [];
+  const contrat = FORMAT_ATTENDU.factures;
+  let nomOnglet = trouverOnglet(classeur, contrat);
+  if (!nomOnglet && classeur.SheetNames.length === 1) nomOnglet = classeur.SheetNames[0];
+  if (!nomOnglet) throw new ErreurUtilisateur('Onglet « ' + contrat.onglet + ' » introuvable dans le fichier. Il doit contenir les factures clients.');
+  const m = feuilleEnMatrice(classeur.Sheets[nomOnglet], nomOnglet, stats);
+  const entete = trouverEntete(m, contrat.colonnes);
+  if (!entete) throw new ErreurUtilisateur('Ligne d\'en-têtes introuvable dans les 10 premières lignes de l\'onglet « ' + nomOnglet + ' » (colonnes attendues : ' + contrat.colonnes.filter(function (c) { return c.obligatoire; }).map(function (c) { return c.nom; }).join(', ') + ').');
+  const carte = associerColonnes(m[entete.ligne], entete.bloc, contrat.colonnes, stats);
+  const referentiel = lireReferentiel(classeur, m, entete, nomOnglet, stats);
+
+  // Colonnes obligatoires (BU et échéance peuvent venir du référentiel ou des conditions)
+  for (const col of contrat.colonnes) {
+    if (!col.obligatoire || carte.has(col.cle)) continue;
+    if (col.cle === 'bu' && referentiel.size && Array.from(referentiel.values()).some(function (x) { return x.bu; })) continue;
+    if (col.cle === 'echeance' && (carte.has('conditions') || Array.from(referentiel.values()).some(function (x) { return x.conditions !== null; }))) continue;
+    throw new ErreurUtilisateur('Colonne « ' + col.nom + ' » introuvable dans l\'onglet « ' + nomOnglet + ' ».');
+  }
+
+  // Paramètres : date de clôture et début de période (onglet Accueil)
+  const nomParam = trouverOnglet(classeur, FORMAT_ATTENDU.parametres);
+  const mParam = nomParam ? feuilleEnMatrice(classeur.Sheets[nomParam], nomParam, stats) : [];
+  let cloture = valeurApresLibelle(mParam, FORMAT_ATTENDU.parametres.cloture, lireDate);
+  let debut = valeurApresLibelle(mParam, FORMAT_ATTENDU.parametres.debut, lireDate);
+  if (cloture === null) {
+    const a = new Date();
+    cloture = serieDe(a.getFullYear(), a.getMonth() + 1, a.getDate());
+    alertes.push('Date de clôture introuvable (onglet « Accueil ») : la date du jour est utilisée.');
+  }
+  if (debut === null || debut > cloture) {
+    const d = dateDe(cloture);
+    debut = serieDe(d.getUTCFullYear() - 1, d.getUTCMonth() + 1, d.getUTCDate()) + 1;
+  }
+  const nbJours = cloture - debut + 1;
+  const seuils = lireSeuils(classeur, stats);
+
+  // Lignes de factures
+  const factures = [];
+  const vus = new Set();
+  const villesInconnues = new Set();
+  const lireCellule = function (l, cle) { return carte.has(cle) ? l[carte.get(cle)] : null; };
+  for (let r = entete.ligne + 1; r < m.length; r++) {
+    const l = m[r];
+    let vide = true;
+    for (let c = entete.bloc.debut; c <= entete.bloc.fin; c++) if (l[c] !== null && String(l[c]).trim() !== '') { vide = false; break; }
+    if (vide) continue;
+    let estTotal = false;
+    for (let c = entete.bloc.debut; c <= Math.min(entete.bloc.fin, entete.bloc.debut + 3); c++) if (typeof l[c] === 'string' && /^(sous[- ])?tota(l|ux)\b/.test(normaliser(l[c]))) estTotal = true;
+    if (estTotal) continue;
+    const client = texteSur(lireCellule(l, 'client'));
+    const montant = lireNombre(lireCellule(l, 'montant'));
+    const date = lireDate(lireCellule(l, 'date'));
+    if (!client || montant === null || date === null) { stats.lignesIgnorees++; continue; }
+    const fiche = referentiel.get(normaliser(client)) || null;
+    const bu = texteSur(lireCellule(l, 'bu')) || (fiche ? fiche.bu : '');
+    let conditions = lireNombre(lireCellule(l, 'conditions'));
+    if (conditions === null && fiche) conditions = fiche.conditions;
+    let echeance = lireDate(lireCellule(l, 'echeance'));
+    if (echeance === null && conditions !== null) echeance = date + Math.round(conditions);
+    if (!bu || echeance === null) { stats.lignesIgnorees++; continue; }
+    if (date > cloture || date < debut) { stats.horsPeriode++; continue; }
+    const encaisse = lireNombre(lireCellule(l, 'encaisse')) || 0;
+    if (encaisse < 0 || encaisse > montant + 0.005) stats.incoherences++;
+    let id = texteSur(lireCellule(l, 'facture'));
+    if (!id) id = 'Ligne ' + (r + 1);
+    if (vus.has(id)) stats.doublons++; else vus.add(id);
+    const ville = fiche ? fiche.ville : '';
+    if (ville && !Object.prototype.hasOwnProperty.call(VILLES, normaliser(ville))) villesInconnues.add(ville);
+    const solde = montant - encaisse;
+    const echue = echeance < cloture;
+    const retard = echue && solde > 0.005 ? cloture - echeance : 0;
+    factures.push({ id: id, client: client, bu: bu, ville: ville, date: date, echeance: echeance, montant: montant, encaisse: encaisse, solde: solde, echue: echue, retard: retard });
+  }
+
+  if (!factures.length) {
+    if (stats.formulesSansValeur) throw new ErreurUtilisateur(MSG.formules);
+    throw new ErreurUtilisateur('Aucune facture exploitable dans l\'onglet « ' + nomOnglet + ' » : vérifiez les colonnes Client, Date de facture et Montant TTC.');
+  }
+
+  if (stats.formulesSansValeur) alertes.push(MSG.formules + ' (' + pluriel(stats.formulesSansValeur, 'formule') + ' sans valeur calculée.)');
+  if (stats.erreurs) alertes.push(pluriel(stats.erreurs, 'cellule') + ' en erreur (#N/A, #DIV/0!…) traitée' + (stats.erreurs > 1 ? 's' : '') + ' comme vide' + (stats.erreurs > 1 ? 's' : '') + '.');
+  if (stats.colonnesInterdites) alertes.push(pluriel(stats.colonnesInterdites, 'colonne') + ' au nom réservé (__proto__, constructor, prototype) ignorée' + (stats.colonnesInterdites > 1 ? 's' : '') + '.');
+  if (stats.lignesIgnorees) alertes.push(pluriel(stats.lignesIgnorees, 'ligne') + ' incomplète' + (stats.lignesIgnorees > 1 ? 's' : '') + ' ignorée' + (stats.lignesIgnorees > 1 ? 's' : '') + ' (client, BU, date ou montant manquant).');
+  if (stats.horsPeriode) alertes.push(pluriel(stats.horsPeriode, 'facture') + ' hors de la période de 12 mois ignorée' + (stats.horsPeriode > 1 ? 's' : '') + '.');
+  if (stats.doublons) alertes.push(pluriel(stats.doublons, 'numéro') + ' de facture en double.');
+  if (stats.incoherences) alertes.push(pluriel(stats.incoherences, 'facture') + ' avec un encaissement supérieur au montant ou négatif.');
+  if (villesInconnues.size) alertes.push('Ville' + (villesInconnues.size > 1 ? 's' : '') + ' non placée' + (villesInconnues.size > 1 ? 's' : '') + ' sur la carte : ' + Array.from(villesInconnues).join(', ') + '.');
+
+  return { factures: factures, cloture: cloture, debut: debut, jours: nbJours, seuils: seuils, alertes: alertes, onglet: nomOnglet };
+}
+
+/* =====================================================================
+   CALCULS (une fonction par indicateur, simple à vérifier)
+   ===================================================================== */
+function caPeriode(f) { let s = 0; for (const x of f) s += x.montant; return s; }
+function encoursClients(f) { let s = 0; for (const x of f) s += x.solde; return s; }
+function encoursNonEchu(f) { let s = 0; for (const x of f) if (!x.echue) s += x.solde; return s; }
+function encoursPlus90(f) { let s = 0; for (const x of f) if (x.retard > 90) s += x.solde; return s; }
+// DSO = encours ÷ CA TTC de la période × nombre de jours
+function dso(encours, ca, j) { return ca > 0 ? encours / ca * j : 0; }
+// Best Possible DSO = encours non échu ÷ CA × jours
+function bestPossibleDso(nonEchu, ca, j) { return ca > 0 ? nonEchu / ca * j : 0; }
+// Retard moyen pondéré (ADD) = DSO − Best Possible DSO
+function retardMoyen(vDso, vBp) { return vDso - vBp; }
+// Taux de recouvrement = encaissé ÷ facturé, sur les factures échues
+function tauxRecouvrement(f) { let m = 0, e = 0; for (const x of f) if (x.echue) { m += x.montant; e += x.encaisse; } return m > 0 ? e / m : 0; }
+// Part des créances > 90 j = créances en retard de plus de 90 jours ÷ encours
+function partPlus90(plus90, encours) { return encours > 0 ? plus90 / encours : 0; }
+// Trésorerie libérable = MAX(0 ; encours − DSO cible ÷ jours × CA)
+function tresorerieLiberable(encours, ca, cible, j) { return Math.max(0, encours - cible / j * ca); }
+// Indice d'impact = part de l'encours total × DSO du client ÷ DSO cible × 100
+function indiceImpact(encoursClient, encoursTotal, dsoClient, cible) { return encoursTotal > 0 ? encoursClient / encoursTotal * dsoClient / cible * 100 : 0; }
+
+function indicateurs(f, j) {
+  const ca = caPeriode(f), encours = encoursClients(f), nonEchu = encoursNonEchu(f), plus90 = encoursPlus90(f);
+  const vDso = dso(encours, ca, j), vBp = bestPossibleDso(nonEchu, ca, j);
+  let mEchu = 0, eEchu = 0; for (const x of f) if (x.echue) { mEchu += x.montant; eEchu += x.encaisse; }
+  return { ca: ca, encours: encours, nonEchu: nonEchu, echu: encours - nonEchu, plus90: plus90, dso: vDso, bp: vBp, add: retardMoyen(vDso, vBp), taux: tauxRecouvrement(f), p90: partPlus90(plus90, encours), montantEchu: mEchu, encaisseEchu: eEchu, nb: f.length };
+}
+
+// Répartition du DSO par tranche d'ancienneté (la somme est égale au DSO)
+const TRANCHES = Object.freeze([
+  { nom: 'Non échues', test: function (x) { return !x.echue; } },
+  { nom: '1 à 30 j', test: function (x) { return x.echue && x.retard <= 30; } },
+  { nom: '31 à 60 j', test: function (x) { return x.echue && x.retard > 30 && x.retard <= 60; } },
+  { nom: '61 à 90 j', test: function (x) { return x.echue && x.retard > 60 && x.retard <= 90; } },
+  { nom: 'Plus de 90 j', test: function (x) { return x.echue && x.retard > 90; } }
+]);
+function repartitionDso(f, j) {
+  const ca = caPeriode(f);
+  return TRANCHES.map(function (t) { let s = 0; for (const x of f) if (t.test(x)) s += x.solde; return dso(s, ca, j); });
+}
+
+// DSO cumulé par mois de facturation (le dernier point est égal au DSO)
+function construireMois(modele) {
+  const d = dateDe(modele.debut), c = dateDe(modele.cloture);
+  const mois = [];
+  let a = d.getUTCFullYear(), m = d.getUTCMonth();
+  while (a < c.getUTCFullYear() || (a === c.getUTCFullYear() && m <= c.getUTCMonth())) {
+    mois.push({ a: a, m: m, libelle: moisFr.format(new Date(Date.UTC(a, m, 1))) });
+    m++; if (m > 11) { m = 0; a++; }
+    if (mois.length > 24) break;
+  }
+  return mois;
+}
+function dsoCumule(f, mois, j) {
+  const ca = caPeriode(f);
+  const parMois = new Array(mois.length).fill(0);
+  for (const x of f) {
+    const d = dateDe(x.date);
+    const i = mois.findIndex(function (mm) { return mm.a === d.getUTCFullYear() && mm.m === d.getUTCMonth(); });
+    if (i >= 0) parMois[i] += x.solde;
+  }
+  let cumul = 0;
+  return parMois.map(function (s) { cumul += s; return ca > 0 ? cumul / ca * j : 0; });
+}
+
+// Indicateurs par client
+function parClient(f, encoursEntreprise, seuils, j) {
+  const groupes = new Map();
+  for (const x of f) {
+    const k = normaliser(x.client);
+    if (!groupes.has(k)) groupes.set(k, { client: x.client, bu: x.bu, ville: x.ville, liste: [] });
+    groupes.get(k).liste.push(x);
+  }
+  const res = [];
+  for (const g of groupes.values()) {
+    const ca = caPeriode(g.liste), encours = encoursClients(g.liste);
+    const vDso = dso(encours, ca, j);
+    const impact = indiceImpact(encours, encoursEntreprise, vDso, seuils.cible);
+    res.push({ client: g.client, bu: g.bu, ville: g.ville, ca: ca, encours: encours, echu: encours - encoursNonEchu(g.liste), plus90: encoursPlus90(g.liste), dso: vDso, impact: impact, liberable: tresorerieLiberable(encours, ca, seuils.cible, j), statutDso: statutBas(vDso, seuils.cible, seuils.dsoRouge), statutImpact: impact >= seuils.impactRouge ? 'rouge' : impact >= seuils.impactOrange ? 'orange' : 'vert' });
+  }
+  res.sort(function (a, b) { return b.impact - a.impact; });
+  return res;
+}
+
+// Chiffre d'affaires par ville
+function parVille(f) {
+  const v = new Map();
+  for (const x of f) {
+    if (!x.ville) continue;
+    const k = normaliser(x.ville);
+    if (!v.has(k)) v.set(k, { ville: x.ville, ca: 0, clients: new Set() });
+    const e = v.get(k); e.ca += x.montant; e.clients.add(normaliser(x.client));
+  }
+  return v;
+}
+
+// Statuts (vert / orange / rouge)
+function statutBas(v, vert, rouge) { return v <= vert ? 'vert' : v <= rouge ? 'orange' : 'rouge'; }
+function statutHaut(v, vert, rouge) { return v >= vert ? 'vert' : v >= rouge ? 'orange' : 'rouge'; }
+
+function facturesDu(perimetre, modele) {
+  if (!perimetre.motCle) return modele.factures;
+  return modele.factures.filter(function (x) { return normaliser(x.bu).indexOf(perimetre.motCle) >= 0; });
+}
+
+// 3 points d'attention rédigés à partir de règles simples (aucune IA, aucun appel réseau)
+function pointsAttention(perimetre, ind, clients, s, j) {
+  const pts = [];
+  const sDso = statutBas(ind.dso, s.cible, s.dsoRouge);
+  if (ind.dso > s.cible) {
+    pts.push({ statut: sDso, texte: 'Le DSO atteint ' + jours(ind.dso) + ' pour une cible de ' + nf0.format(s.cible) + ' j : écart de ' + signe(ind.dso - s.cible, jours) + ', soit ' + kMad(tresorerieLiberable(ind.encours, ind.ca, s.cible, j)) + ' de trésorerie immobilisée au-delà de la cible. Les retards en expliquent ' + jours(ind.add) + ' sur ' + jours(ind.dso) + '.' });
+  } else {
+    pts.push({ statut: 'vert', texte: 'Le DSO de ' + jours(ind.dso) + ' respecte la cible de ' + nf0.format(s.cible) + ' j (marge de ' + jours(s.cible - ind.dso) + '). Les retards ajoutent ' + jours(ind.add) + ' au DSO incompressible de ' + jours(ind.bp) + '.' });
+  }
+  const s90 = statutBas(ind.p90, s.p90Vert, s.p90Rouge);
+  if (ind.plus90 > 0) {
+    pts.push({ statut: s90, texte: 'Les créances de plus de 90 jours représentent ' + pct(ind.p90) + ' de l\'encours, soit ' + kMad(ind.plus90) + (s90 === 'vert' ? ' : risque maîtrisé, à surveiller.' : ' : risque de créances douteuses, une provision est à étudier.') });
+  } else {
+    pts.push({ statut: 'vert', texte: 'Aucune créance de plus de 90 jours : pas de risque de créance douteuse identifié.' });
+  }
+  if (clients.length) {
+    if (!perimetre.motCle && clients.length >= 3) {
+      const top = clients.slice(0, 3);
+      let enc = 0, lib = 0; for (const c of top) { enc += c.encours; lib += c.liberable; }
+      pts.push({ statut: top[0].statutImpact, texte: 'Les 3 clients à plus fort impact (' + top.map(function (c) { return c.client; }).join(', ') + ') portent ' + pct(ind.encours > 0 ? enc / ind.encours : 0) + ' de l\'encours : ramener leur DSO à ' + nf0.format(s.cible) + ' j libérerait ' + kMad(lib) + ' de trésorerie.' });
+    } else {
+      const c = clients[0];
+      pts.push({ statut: c.statutImpact, texte: 'Le client à plus fort impact est ' + c.client + ' (indice ' + nf1.format(c.impact) + ', DSO ' + jours(c.dso) + ') : ' + (c.liberable > 0 ? 'ramener son DSO à ' + nf0.format(s.cible) + ' j libérerait ' + kMad(c.liberable) + ' de trésorerie.' : 'son DSO est déjà sous la cible.') });
+    }
+  }
+  return pts;
+}
+
+/* =====================================================================
+   AFFICHAGE
+   ===================================================================== */
+const etat = {
+  modele: null, empreinte: null, hashOctets: null, nomFichier: '', mode: null,
+  actif: true, poignee: null, signature: null, reconnexion: false,
+  statut: 'vide', raison: '', derniereMaj: null, derniereVerif: null,
+  occupe: false, aRefaire: false, minuteur: null,
+  perimetre: 'global', affiches: Object.create(null), kpiPrecedents: Object.create(null), graphes: Object.create(null), rendu: null
+};
+const reduit = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+const STATUTS = Object.freeze({
+  vert: { mot: 'Bon', icone: 'i-ok' },
+  orange: { mot: 'À surveiller', icone: 'i-alerte' },
+  rouge: { mot: 'Critique', icone: 'i-critique' },
+  neutre: { mot: 'Suivi', icone: 'i-info' }
+});
+function puceStatut(statut, mot) {
+  const s = STATUTS[statut] || STATUTS.neutre;
+  return el('span', { class: 'statut', 'data-statut': statut }, icone(s.icone), el('span', null, mot || s.mot));
+}
+function majStatut(noeud, statut, mot) {
+  const s = STATUTS[statut] || STATUTS.neutre;
+  noeud.setAttribute('data-statut', statut);
+  noeud.replaceChildren(icone(s.icone), el('span', null, mot || s.mot));
+}
+
+// Cartes KPI (construites une seule fois)
+const DEF_KPI = Object.freeze([
+  { cle: 'dso', libelle: 'DSO', unite: 'jours', tip: 'DSO = encours clients ÷ CA TTC de la période × nombre de jours de la période.' },
+  { cle: 'add', libelle: 'Retard moyen', unite: 'jours', tip: 'Retard moyen pondéré (ADD) = DSO − Best Possible DSO. Best Possible DSO = encours non échu ÷ CA TTC × nombre de jours.' },
+  { cle: 'p90', libelle: 'Créances > 90 j', unite: '% de l\'encours', tip: 'Part des créances > 90 j = soldes en retard de plus de 90 jours à la clôture ÷ encours clients.' },
+  { cle: 'encours', libelle: 'Encours clients', unite: 'K MAD', tip: 'Encours clients = somme des soldes restant dus à la clôture (montant TTC − montant encaissé). La barre montre la part échue.' }
+]);
+function construireKpis() {
+  const conteneur = $('kpis');
+  for (const d of DEF_KPI) {
+    const idTip = 'tip-kpi-' + d.cle;
+    const carte = el('article', { class: 'kpi verre', id: 'kpi-' + d.cle, 'data-statut': 'neutre', 'aria-labelledby': 'lib-' + d.cle },
+      el('header', { class: 'kpi-tete' },
+        el('span', { class: 'kpi-libelle', id: 'lib-' + d.cle }, d.libelle),
+        el('span', { class: 'info-zone' },
+          el('button', { type: 'button', class: 'info', 'aria-describedby': idTip, 'aria-label': 'Formule : ' + d.libelle }, icone('i-info')),
+          el('span', { class: 'tip tip-droite', role: 'tooltip', id: idTip }, d.tip))),
+      el('div', { class: 'kpi-chiffre' }, el('span', { class: 'kpi-valeur num' }, '—'), el('span', { class: 'kpi-unite' }, d.unite)),
+      el('div', { class: 'kpi-jauge', 'aria-hidden': 'true' }, el('span', { class: 'kpi-rempli' }), el('span', { class: 'kpi-repere r1' }), el('span', { class: 'kpi-repere r2' })),
+      el('footer', { class: 'kpi-pied' }, puceStatut('neutre'), el('span', { class: 'kpi-note num' }, '—')));
+    conteneur.appendChild(carte);
+  }
+}
+
+// Chiffres qui montent (désactivé si « réduire les animations »)
+function animerNombre(noeud, cible, format, cle) {
+  const depart = etat.affiches[cle];
+  etat.affiches[cle] = cible;
+  if (reduit() || depart === cible || !isFinite(cible)) { noeud.textContent = format(cible); return; }
+  const de = typeof depart === 'number' && isFinite(depart) ? depart : 0;
+  const t0 = performance.now(), duree = 750;
+  const pas = function (t) {
+    if (etat.affiches[cle] !== cible) return;
+    const k = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - k, 3);
+    noeud.textContent = format(de + (cible - de) * e);
+    if (k < 1) requestAnimationFrame(pas); else noeud.textContent = format(cible);
+  };
+  requestAnimationFrame(pas);
+}
+
+function majKpi(cle, valeur, format, statut, motStatut, remplissage, reperes, note, eclat) {
+  const carte = $('kpi-' + cle);
+  carte.setAttribute('data-statut', statut);
+  animerNombre(carte.querySelector('.kpi-valeur'), valeur, format, 'kpi-' + cle);
+  carte.querySelector('.kpi-rempli').style.width = Math.max(0, Math.min(100, remplissage)) + '%';
+  const r = carte.querySelectorAll('.kpi-repere');
+  for (let i = 0; i < r.length; i++) {
+    if (reperes[i] === undefined) r[i].classList.add('masque');
+    else { r[i].classList.remove('masque'); r[i].style.left = Math.max(0, Math.min(100, reperes[i])) + '%'; }
+  }
+  majStatut(carte.querySelector('.statut'), statut, motStatut);
+  carte.querySelector('.kpi-note').textContent = note;
+  if (eclat && !reduit()) { carte.classList.remove('eclat'); void carte.offsetWidth; carte.classList.add('eclat'); setTimeout(function () { carte.classList.remove('eclat'); }, 2100); }
+}
+
+function perimetreCourant() { return PERIMETRES.find(function (p) { return p.id === etat.perimetre; }) || PERIMETRES[0]; }
+
+// Rendu complet du périmètre affiché (onglet, filtres et défilement conservés)
+function afficher(raison) {
+  const modele = etat.modele;
+  if (!modele) return;
+  const p = perimetreCourant();
+  const s = modele.seuils, j = modele.jours;
+  const f = facturesDu(p, modele);
+  const indG = indicateurs(modele.factures, j);
+  const ind = indicateurs(f, j);
+  const clients = parClient(f, indG.encours, s, j);
+
+  $('titre-page').textContent = p.nom;
+  $('sous-titre-page').textContent = 'Clôture au ' + dateFr(modele.cloture) + ' · 12 mois glissants (' + dateFr(modele.debut) + ' – ' + dateFr(modele.cloture) + ', ' + j + ' jours) · montants en milliers de MAD';
+  document.title = p.nom + ' · ATLAS DISTRIBUTION';
+  afficherEcran('succes');
+
+  if (!f.length) {
+    $('hero-phrase').textContent = 'Aucune facture pour « ' + p.nom + ' » dans le fichier.';
+    majStatut($('hero-statut'), 'neutre');
+  }
+
+  // Comparaison avec l'affichage précédent du même périmètre (illumination 2 s)
+  const precedent = etat.kpiPrecedents[p.id];
+  const changeDonnees = raison === 'donnees' && precedent;
+  const change = function (cle, v) { return changeDonnees && Math.abs(precedent[cle] - v) > 1e-9; };
+  etat.kpiPrecedents[p.id] = { dso: ind.dso, add: ind.add, p90: ind.p90, encours: ind.encours, taux: ind.taux };
+
+  // Réponse principale (comprise en 3 secondes)
+  if (f.length) {
+    const sD = statutBas(ind.dso, s.cible, s.dsoRouge);
+    majStatut($('hero-statut'), sD, 'DSO ' + STATUTS[sD].mot.toLowerCase());
+    const phrase = $('hero-phrase');
+    const ecart = ind.dso - s.cible;
+    phrase.replaceChildren(el('b', { class: 'num' }, jours(ind.dso)), ' de crédit client · ', el('b', { class: 'num' }, signe(ecart, jours)), ecart > 0 ? ' au-dessus de la cible de ' + nf0.format(s.cible) + ' j · ' : ' par rapport à la cible de ' + nf0.format(s.cible) + ' j · ', el('b', { class: 'num' }, kMad(ind.encours)), ' d\'encours');
+  }
+
+  // KPI
+  const maxDso = Math.max(s.dsoRouge * 1.4, ind.dso * 1.1, 1);
+  majKpi('dso', ind.dso, function (v) { return nf1.format(v); }, statutBas(ind.dso, s.cible, s.dsoRouge), null, ind.dso / maxDso * 100, [s.cible / maxDso * 100, s.dsoRouge / maxDso * 100], 'Cible ' + nf0.format(s.cible) + ' j · écart ' + signe(ind.dso - s.cible, jours), change('dso', ind.dso));
+  const maxAdd = Math.max(s.addRouge * 2, ind.add * 1.1, 1);
+  majKpi('add', ind.add, function (v) { return nf1.format(v); }, statutBas(ind.add, s.addVert, s.addRouge), null, ind.add / maxAdd * 100, [s.addVert / maxAdd * 100, s.addRouge / maxAdd * 100], 'Incompressible ' + jours(ind.bp), change('add', ind.add));
+  const maxP90 = Math.max(s.p90Rouge * 2, ind.p90 * 1.1, 0.01);
+  majKpi('p90', ind.p90 * 100, function (v) { return nf1.format(v); }, statutBas(ind.p90, s.p90Vert, s.p90Rouge), null, ind.p90 / maxP90 * 100, [s.p90Vert / maxP90 * 100, s.p90Rouge / maxP90 * 100], kMad(ind.plus90), change('p90', ind.p90));
+  const partEchu = ind.encours > 0 ? ind.echu / ind.encours : 0;
+  majKpi('encours', ind.encours / 1000, function (v) { return nf0.format(Math.round(v)); }, 'neutre', 'Part échue ' + pct(partEchu), partEchu * 100, [], 'Échu ' + kMad(ind.echu), change('encours', ind.encours));
+
+  // Jauge
+  const sT = statutHaut(ind.taux, s.tauxVert, s.tauxRouge);
+  majStatut($('jauge-statut'), sT);
+  $('jauge-pied').textContent = 'Encaissé ' + kMad(ind.encaisseEchu) + ' sur ' + kMad(ind.montantEchu) + ' de factures échues · objectif ≥ ' + nf0.format(s.tauxVert * 100) + ' %, alerte sous ' + nf0.format(s.tauxRouge * 100) + ' %';
+  if (change('taux', ind.taux)) { const b = $('g-jauge').parentNode; if (!reduit()) { b.classList.remove('eclat'); void b.offsetWidth; b.classList.add('eclat'); setTimeout(function () { b.classList.remove('eclat'); }, 2100); } }
+
+  // Blocs selon le périmètre
+  const estGlobal = !p.motCle;
+  $('bloc-radar-dso').classList.toggle('masque', !estGlobal);
+  $('bloc-tendance').classList.toggle('masque', estGlobal);
+  $('bloc-radar-impact').classList.toggle('masque', estGlobal);
+
+  // Points d'attention
+  const liste = $('points');
+  liste.replaceChildren();
+  for (const pt of (f.length ? pointsAttention(p, ind, clients, s, j) : [])) liste.appendChild(el('li', null, puceStatut(pt.statut), el('span', null, pt.texte)));
+
+  etat.rendu = { p: p, f: f, ind: ind, indG: indG, clients: clients };
+  afficherTableau();
+  $('btn-exporter').disabled = !clients.length;
+
+  // Graphiques (après mise en page, pour que les conteneurs aient leur taille)
+  requestAnimationFrame(function () { dessinerGraphiques(p, f, ind, clients, modele); });
+}
+
+function afficherTableau() {
+  const r = etat.rendu; if (!r) return;
+  const q = normaliser($('filtre-recherche').value);
+  const filtre = $('filtre-statut').value;
+  const corps = $('table-corps');
+  corps.replaceChildren();
+  const s = etat.modele.seuils;
+  const lignes = r.clients.filter(function (c) {
+    if (q && normaliser(c.client).indexOf(q) < 0 && normaliser(c.ville).indexOf(q) < 0) return false;
+    if (filtre === 'alerte' && c.statutDso === 'vert' && c.statutImpact === 'vert') return false;
+    if (filtre === 'rouge' && c.statutDso !== 'rouge' && c.statutImpact !== 'rouge') return false;
+    return true;
+  });
+  for (const c of lignes) {
+    corps.appendChild(el('tr', null,
+      el('td', { 'data-libelle': 'Client' }, el('span', { class: 'tableau-client' }, c.client, el('span', { class: 'tableau-ville' }, (c.ville || 'Ville non renseignée') + (r.p.motCle ? '' : ' · ' + c.bu)))),
+      el('td', { class: 'd num', 'data-libelle': 'CA (K MAD)' }, enK(c.ca)),
+      el('td', { class: 'd num', 'data-libelle': 'Encours (K MAD)' }, enK(c.encours)),
+      el('td', { class: 'd num', 'data-libelle': '> 90 j (K MAD)' }, enK(c.plus90)),
+      el('td', { class: 'd num', 'data-libelle': 'DSO' }, jours(c.dso)),
+      el('td', { class: 'd num', 'data-libelle': 'Indice d\'impact' }, el('span', { title: c.impact >= s.impactRouge ? 'Critique' : c.impact >= s.impactOrange ? 'À surveiller' : 'Bon' }, nf1.format(c.impact))),
+      el('td', { 'data-libelle': 'Statut DSO' }, puceStatut(c.statutDso))));
+  }
+  $('table-vide').classList.toggle('masque', lignes.length > 0);
+  $('table-compte').textContent = pluriel(lignes.length, 'client') + ' affiché' + (lignes.length > 1 ? 's' : '') + ' sur ' + r.clients.length + ' · ' + pluriel(r.f.length, 'facture') + ' sur la période';
+}
+
+function afficherEcran(nom) {
+  $('ecran-chargement').classList.toggle('masque', nom !== 'chargement');
+  $('ecran-vide').classList.toggle('masque', nom !== 'vide');
+  $('ecran-erreur').classList.toggle('masque', nom !== 'erreur');
+  $('tableau-de-bord').classList.toggle('masque', nom !== 'succes');
+  $('ecran-chargement').setAttribute('aria-busy', nom === 'chargement' ? 'true' : 'false');
+  if (nom === 'vide' || nom === 'erreur') {
+    $('sous-titre-page').textContent = nom === 'vide' ? 'Aucun fichier connecté' : 'Données indisponibles';
+    $('btn-exporter').disabled = true;
+  }
+  $('vide-aide').classList.toggle('masque', DIRECT_POSSIBLE);
+  $('btn-exporter').classList.toggle('masque', nom !== 'succes');
+  $('btn-vide-libelle').textContent = etat.reconnexion && etat.poignee ? 'Reconnecter ' + (etat.poignee.name || 'mon fichier') : 'Connecter mon fichier Excel';
+}
+function afficherErreurEcran(message) {
+  $('erreur-texte').textContent = message;
+  afficherEcran('erreur');
+}
+function afficherAlerteFormat(message) {
+  $('alerte-format-texte').textContent = message;
+  $('alerte-format').classList.remove('masque');
+}
+function effacerAlerteFormat() { $('alerte-format').classList.add('masque'); }
+function afficherAlertesInfo(liste) {
+  const bloc = $('alerte-info');
+  if (!liste || !liste.length) { bloc.classList.add('masque'); return; }
+  $('alerte-info-resume').textContent = pluriel(liste.length, 'remarque') + ' sur la lecture du fichier';
+  const ul = $('alerte-info-liste'); ul.replaceChildren();
+  for (const a of liste) ul.appendChild(el('li', null, a));
+  bloc.classList.remove('masque');
+}
+
+// Notifications (toasts)
+function toast(texte, type) {
+  const zone = $('toasts');
+  const t = el('div', { class: 'toast', 'data-type': type || 'succes' }, icone(type === 'erreur' ? 'i-critique' : type === 'info' ? 'i-info' : 'i-ok'), el('span', null, texte));
+  zone.appendChild(t);
+  while (zone.children.length > 3) zone.removeChild(zone.firstChild);
+  setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 6000);
+}
+
+// Fenêtre de confirmation
+function confirmer(titre, texte, libelleOk) {
+  return new Promise(function (resoudre) {
+    const d = $('dialogue');
+    $('dialogue-titre').textContent = titre;
+    $('dialogue-texte').textContent = texte;
+    $('dialogue-ok').textContent = libelleOk;
+    const fin = function (v) {
+      $('dialogue-ok').removeEventListener('click', ok);
+      $('dialogue-annuler').removeEventListener('click', non);
+      d.removeEventListener('cancel', non);
+      if (d.open) d.close();
+      resoudre(v);
+    };
+    const ok = function () { fin(true); };
+    const non = function (e) { if (e && e.type === 'cancel') e.preventDefault(); fin(false); };
+    $('dialogue-ok').addEventListener('click', ok);
+    $('dialogue-annuler').addEventListener('click', non);
+    d.addEventListener('cancel', non);
+    if (typeof d.showModal === 'function') { d.showModal(); $('dialogue-annuler').focus(); }
+    else resoudre(window.confirm(titre + '\n\n' + texte));
+  });
+}
+
+/* =====================================================================
+   GRAPHIQUES (Apache ECharts)
+   ===================================================================== */
+const observateur = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entrees) {
+  for (const e of entrees) { const g = echarts.getInstanceByDom(e.target); if (g && e.contentRect.width > 0) g.resize(); }
+}) : null;
+function graphe(id) {
+  if (etat.graphes[id]) return etat.graphes[id];
+  const n = $(id);
+  if (!n || !n.offsetWidth || !n.offsetHeight) return null;
+  const g = echarts.init(n, null, { renderer: 'canvas' });
+  etat.graphes[id] = g;
+  if (observateur) observateur.observe(n);
+  return g;
+}
+
+// Bulle d'information construite en DOM (aucun HTML interprété)
+function bulle(titre, lignes) {
+  const d = el('div', { class: 'bulle' }, el('div', { class: 'bulle-titre' }, titre));
+  for (const l of lignes) {
+    const ligne = el('div', { class: 'bulle-ligne' });
+    if (l[2]) { const p = el('span', { class: 'bulle-point' }); p.style.background = l[2]; ligne.appendChild(p); }
+    ligne.appendChild(el('span', null, l[0]));
+    ligne.appendChild(el('strong', null, l[1]));
+    d.appendChild(ligne);
+  }
+  return d;
+}
+function optionBulle(formatter) {
+  return { trigger: 'item', confine: true, backgroundColor: 'rgba(6,10,40,0.94)', borderColor: 'rgba(148,170,255,0.5)', borderWidth: 1, padding: [10, 14], textStyle: { color: '#fff', fontFamily: 'Inter', fontSize: 13 }, extraCssText: 'border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.5);', formatter: formatter };
+}
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function couleurStatut(st) { return st === 'vert' ? COULEURS.vert : st === 'orange' ? COULEURS.orange : st === 'rouge' ? COULEURS.rouge : COULEURS.accent; }
+function base() { return { animation: !reduit(), animationDuration: 900, animationEasing: 'cubicOut', textStyle: { fontFamily: 'Inter', color: COULEURS.texte2 }, aria: { enabled: true, decal: { show: false } } }; }
+
+function dessinerGraphiques(p, f, ind, clients, modele) {
+  const s = modele.seuils;
+  dessinerJauge(ind, s);
+  dessinerCarte(f, modele);
+  if (!p.motCle) dessinerRadarDso(modele);
+  else { dessinerTendance(p, f, modele); dessinerRadarImpact(p, clients, s); }
+}
+
+// Jauge minimaliste grand format : taux de recouvrement
+function dessinerJauge(ind, s) {
+  const g = graphe('g-jauge'); if (!g) return;
+  const st = statutHaut(ind.taux, s.tauxVert, s.tauxRouge);
+  const c = couleurStatut(st);
+  const valeur = Math.round(ind.taux * 1000) / 10;
+  g.setOption(Object.assign(base(), {
+    series: [
+      { type: 'gauge', startAngle: 215, endAngle: -35, min: 0, max: 100, radius: '96%', center: ['50%', '58%'], silent: true,
+        axisLine: { lineStyle: { width: 3, color: [[s.tauxRouge, 'rgba(255,77,106,0.9)'], [s.tauxVert, 'rgba(255,182,39,0.9)'], [1, 'rgba(44,255,143,0.9)']] } },
+        progress: { show: false }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, anchor: { show: false }, title: { show: false }, detail: { show: false }, data: [{ value: 0 }] },
+      { type: 'gauge', startAngle: 215, endAngle: -35, min: 0, max: 100, radius: '86%', center: ['50%', '58%'],
+        progress: { show: true, width: 18, roundCap: true, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: COULEURS.accent }, { offset: 1, color: c }]), shadowBlur: 26, shadowColor: c } },
+        axisLine: { roundCap: true, lineStyle: { width: 18, color: [[1, 'rgba(148,170,255,0.12)']] } },
+        pointer: { show: false }, anchor: { show: false }, axisTick: { show: false }, splitLine: { show: false },
+        axisLabel: { show: true, distance: -46, color: COULEURS.texte3, fontSize: 12, formatter: function (v) { return v === 0 || v === 50 || v === 100 ? v + ' %' : ''; } },
+        title: { show: true, offsetCenter: [0, '38%'], color: COULEURS.texte2, fontSize: 13, fontFamily: 'Inter' },
+        detail: { valueAnimation: !reduit(), offsetCenter: [0, '0%'], fontSize: 56, fontWeight: 600, fontFamily: 'Inter', color: '#fff', textShadowBlur: 24, textShadowColor: c, formatter: function (v) { return nf1.format(v) + ' %'; } },
+        data: [{ value: valeur, name: STATUTS[st].mot + ' · objectif ' + nf0.format(s.tauxVert * 100) + ' %' }] }
+    ]
+  }), true);
+}
+
+// Carte du Maroc complète : un chiffre d'affaires par ville
+function dessinerCarte(f, modele) {
+  const g = graphe('g-carte'); if (!g) return;
+  const toutes = parVille(modele.factures);
+  const perimetre = parVille(f);
+  let max = 0; for (const v of perimetre.values()) max = Math.max(max, v.ca);
+  const fond = [], points = [];
+  let placees = 0;
+  for (const [k, v] of toutes) {
+    const co = VILLES[k]; if (!co) continue;
+    const e = perimetre.get(k);
+    if (e && e.ca > 0) { points.push({ name: v.ville, value: [co[0], co[1], e.ca], clients: e.clients.size }); placees++; }
+    else fond.push({ name: v.ville, value: [co[0], co[1], 0], clients: 0 });
+  }
+  points.sort(function (a, b) { return b.value[2] - a.value[2]; });
+  const taille = function (val) { return 8 + 30 * Math.sqrt(max > 0 ? val[2] / max : 0); };
+  const formatter = function (prm) {
+    const d = prm.data || {};
+    if (!d.value) return '';
+    return bulle(String(d.name), [['CA TTC', kMad(d.value[2]), COULEURS.menthe], ['Clients', String(d.clients || 0)]]);
+  };
+  g.setOption(Object.assign(base(), {
+    tooltip: optionBulle(formatter),
+    geo: { map: 'maroc', roam: false, silent: true, aspectScale: 0.86, layoutCenter: ['50%', '50%'], layoutSize: '96%',
+      itemStyle: { areaColor: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(148,170,255,0.22)' }, { offset: 1, color: 'rgba(0,10,46,0.55)' }]), borderColor: COULEURS.accentVif, borderWidth: 1.4, shadowColor: 'rgba(148,170,255,0.75)', shadowBlur: 22 },
+      label: { show: false }, emphasis: { disabled: true } },
+    series: [
+      { type: 'scatter', coordinateSystem: 'geo', data: fond, symbolSize: 6, itemStyle: { color: 'rgba(255,255,255,0.55)' },
+        label: { show: true, formatter: '{b}', position: 'right', color: COULEURS.texte3, fontSize: 11 }, labelLayout: { hideOverlap: true }, emphasis: { scale: false } },
+      { type: reduit() ? 'scatter' : 'effectScatter', coordinateSystem: 'geo', data: points, symbolSize: taille, showEffectOn: 'render', rippleEffect: { brushType: 'stroke', scale: 2.4, period: 5 },
+        itemStyle: { color: COULEURS.menthe, shadowBlur: 18, shadowColor: COULEURS.menthe, opacity: 0.92 },
+        label: { show: true, formatter: function (prm) { return prm.name + '  ' + enK(prm.value[2]); }, position: 'right', color: '#fff', fontSize: 12, fontWeight: 600, textShadowBlur: 6, textShadowColor: '#000' },
+        labelLayout: { hideOverlap: true }, zlevel: 1 }
+    ]
+  }), true);
+  let total = 0; for (const v of perimetre.values()) total += v.ca;
+  $('carte-pied').textContent = placees ? pluriel(placees, 'ville') + ' · CA total ' + kMad(total) + (points[0] ? ' · première ville : ' + points[0].name + ' (' + kMad(points[0].value[2]) + ')' : '') : 'Aucune ville renseignée dans le référentiel clients.';
+}
+
+// Radar : répartition du DSO par ancienneté (global + 3 BU)
+function dessinerRadarDso(modele) {
+  const g = graphe('g-radar-dso'); if (!g) return;
+  const j = modele.jours;
+  const series = [{ nom: 'Entreprise', valeurs: repartitionDso(modele.factures, j), couleur: COULEURS.menthe, aire: true }];
+  for (const p of PERIMETRES) {
+    if (!p.motCle) continue;
+    const f = facturesDu(p, modele); if (!f.length) continue;
+    series.push({ nom: p.court, valeurs: repartitionDso(f, j), couleur: COULEURS_BU[p.id], aire: false });
+  }
+  let max = 1; for (const se of series) for (const v of se.valeurs) max = Math.max(max, v);
+  max = Math.ceil(max * 1.15 / 10) * 10;
+  const formatter = function (prm) { return bulle(prm.name + ' · jours de DSO', TRANCHES.map(function (t, i) { return [t.nom, jours(prm.value[i])]; }).concat([['Total (DSO)', jours(prm.value.reduce(function (a, b) { return a + b; }, 0))]])); };
+  g.setOption(Object.assign(base(), {
+    tooltip: optionBulle(formatter),
+    legend: { bottom: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 6, textStyle: { color: COULEURS.texte2, fontSize: 12 }, data: series.map(function (s) { return s.nom; }) },
+    radar: { center: ['50%', '48%'], radius: '64%', shape: 'polygon', splitNumber: 4, indicator: TRANCHES.map(function (t) { return { name: t.nom, max: max }; }),
+      axisName: { color: '#fff', fontSize: 13, fontWeight: 600 }, splitLine: { lineStyle: { color: COULEURS.grille } }, splitArea: { areaStyle: { color: ['rgba(148,170,255,0.02)', 'rgba(148,170,255,0.06)'] } }, axisLine: { lineStyle: { color: 'rgba(148,170,255,0.3)' } } },
+    series: [{ type: 'radar', symbolSize: 6, data: series.map(function (se) {
+      return { name: se.nom, value: se.valeurs.map(function (v) { return Math.round(v * 10) / 10; }),
+        lineStyle: { color: se.couleur, width: se.aire ? 2.5 : 1.6, type: se.aire ? 'solid' : 'dashed', shadowBlur: se.aire ? 14 : 6, shadowColor: se.couleur },
+        itemStyle: { color: se.couleur },
+        areaStyle: se.aire ? { color: new echarts.graphic.RadialGradient(0.5, 0.5, 0.7, [{ offset: 0, color: 'rgba(92,255,193,0.05)' }, { offset: 1, color: 'rgba(92,255,193,0.42)' }]) } : { opacity: 0 } };
+    }) }]
+  }), true);
+}
+
+// Courbe en aire : construction du DSO par mois de facturation (BU et entreprise)
+function dessinerTendance(p, f, modele) {
+  const g = graphe('g-tendance'); if (!g) return;
+  const mois = construireMois(modele);
+  const bu = dsoCumule(f, mois, modele.jours).map(function (v) { return Math.round(v * 10) / 10; });
+  const glob = dsoCumule(modele.factures, mois, modele.jours).map(function (v) { return Math.round(v * 10) / 10; });
+  const c = COULEURS_BU[p.id] || COULEURS.accent;
+  const formatter = function (prms) { const l = (Array.isArray(prms) ? prms : [prms]); return bulle(String(l[0].axisValue), l.map(function (x) { return [x.seriesName, jours(x.value), x.color && typeof x.color === 'string' ? x.color : COULEURS.accent]; })); };
+  const bulleAxe = optionBulle(formatter); bulleAxe.trigger = 'axis'; bulleAxe.axisPointer = { type: 'line', lineStyle: { color: 'rgba(255,255,255,0.35)' } };
+  g.setOption(Object.assign(base(), {
+    tooltip: bulleAxe,
+    legend: { top: 0, right: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 6, textStyle: { color: COULEURS.texte2, fontSize: 12 } },
+    grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+    xAxis: { type: 'category', boundaryGap: false, data: mois.map(function (m) { return m.libelle; }), axisLine: { lineStyle: { color: 'rgba(148,170,255,0.35)' } }, axisTick: { show: false }, axisLabel: { color: COULEURS.texte3, fontSize: 12 } },
+    yAxis: { type: 'value', name: 'jours', nameTextStyle: { color: COULEURS.texte3, fontSize: 12 }, splitLine: { lineStyle: { color: COULEURS.grille } }, axisLabel: { color: COULEURS.texte3, fontSize: 12 } },
+    series: [
+      { name: 'DSO ' + p.court + ' (cumul)', type: 'line', smooth: 0.35, symbol: 'circle', symbolSize: 6, data: bu, color: c,
+        lineStyle: { width: 3, color: c, shadowBlur: 16, shadowColor: c },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: rgba(c, 0.65) }, { offset: 1, color: rgba(c, 0.02) }]) },
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: COULEURS.rouge, type: 'dashed', width: 1.5 }, label: { color: COULEURS.rouge, formatter: 'Cible ' + nf0.format(modele.seuils.cible) + ' j', position: 'insideEndTop' }, data: [{ yAxis: modele.seuils.cible }] } },
+      { name: 'DSO entreprise (cumul)', type: 'line', smooth: 0.35, symbol: 'none', data: glob, color: COULEURS.menthe, lineStyle: { width: 2, type: 'dashed', color: COULEURS.menthe, shadowBlur: 10, shadowColor: COULEURS.menthe } }
+    ]
+  }), true);
+}
+
+// Radar : indice d'impact des clients de la BU
+function dessinerRadarImpact(p, clients, s) {
+  const g = graphe('g-radar-impact'); if (!g) return;
+  const liste = clients.slice(0, 10);
+  if (liste.length < 3) { g.clear(); return; }
+  let max = s.impactRouge * 1.25; for (const c of liste) max = Math.max(max, c.impact * 1.1);
+  max = Math.ceil(max / 5) * 5;
+  const noms = liste.map(function (c) { return c.client; });
+  const valeurs = liste.map(function (c) { return Math.round(c.impact * 10) / 10; });
+  const pire = liste[0] ? liste[0].statutImpact : 'vert';
+  const cc = couleurStatut(pire === 'vert' ? 'vert' : pire);
+  const formatter = function (prm) {
+    if (prm.name !== 'Indice d\'impact') return bulle(prm.name, [['Valeur', nf1.format(prm.value[0])]]);
+    return bulle('Indice d\'impact · ' + p.court, liste.map(function (c) { return [c.client, nf1.format(c.impact), couleurStatut(c.statutImpact)]; }));
+  };
+  g.setOption(Object.assign(base(), {
+    tooltip: optionBulle(formatter),
+    legend: { bottom: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 6, textStyle: { color: COULEURS.texte2, fontSize: 12 } },
+    radar: { center: ['50%', '48%'], radius: '60%', shape: 'polygon', splitNumber: 4,
+      indicator: noms.map(function (n) { return { name: n, max: max }; }),
+      axisName: { color: '#fff', fontSize: 12, fontWeight: 600, formatter: function (n) { return n.length > 18 ? n.slice(0, 17) + '…' : n; } },
+      splitLine: { lineStyle: { color: COULEURS.grille } }, splitArea: { areaStyle: { color: ['rgba(148,170,255,0.02)', 'rgba(148,170,255,0.06)'] } }, axisLine: { lineStyle: { color: 'rgba(148,170,255,0.3)' } } },
+    series: [{ type: 'radar', data: [
+      { name: 'Indice d\'impact', value: valeurs, symbolSize: 7, itemStyle: { color: cc }, lineStyle: { color: cc, width: 2.5, shadowBlur: 14, shadowColor: cc },
+        areaStyle: { color: new echarts.graphic.RadialGradient(0.5, 0.5, 0.7, [{ offset: 0, color: 'rgba(148,170,255,0.06)' }, { offset: 1, color: rgba(cc, 0.4) }]) },
+        label: { show: true, color: '#fff', fontSize: 11, formatter: function (x) { return nf1.format(x.value); } } },
+      { name: 'Seuil rouge (' + nf0.format(s.impactRouge) + ')', value: noms.map(function () { return s.impactRouge; }), symbol: 'none', lineStyle: { color: COULEURS.rouge, type: 'dashed', width: 1.4 }, itemStyle: { color: COULEURS.rouge }, areaStyle: { opacity: 0 } },
+      { name: 'Seuil orange (' + nf0.format(s.impactOrange) + ')', value: noms.map(function () { return s.impactOrange; }), symbol: 'none', lineStyle: { color: COULEURS.orange, type: 'dotted', width: 1.4 }, itemStyle: { color: COULEURS.orange }, areaStyle: { opacity: 0 } }
+    ] }]
+  }), true);
+}
+
+/* =====================================================================
+   SYNCHRONISATION EXCEL ↔ APPLICATION (modes A direct, B en ligne, C import)
+   ===================================================================== */
+function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function lirePref(cle, defaut) { try { const v = localStorage.getItem(cle); return v === null ? defaut : v === '1'; } catch (e) { return defaut; } }
+function ecrirePref(cle, v) { try { localStorage.setItem(cle, v ? '1' : '0'); } catch (e) { /* stockage indisponible */ } }
+
+// IndexedDB : on garde la poignée du fichier, jamais son contenu
+function ouvrirBase() {
+  return new Promise(function (ok, ko) {
+    if (!('indexedDB' in window)) { ko(new Error('indisponible')); return; }
+    const r = indexedDB.open(BD.nom, 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore(BD.magasin); };
+    r.onsuccess = function () { ok(r.result); };
+    r.onerror = function () { ko(r.error); };
+  });
+}
+async function baseOperation(mode, action) {
+  try {
+    const db = await ouvrirBase();
+    return await new Promise(function (ok) {
+      const tx = db.transaction(BD.magasin, mode);
+      const req = action(tx.objectStore(BD.magasin));
+      tx.oncomplete = function () { db.close(); ok(req ? req.result : null); };
+      tx.onerror = tx.onabort = function () { db.close(); ok(null); };
+    });
+  } catch (e) { return null; }
+}
+function baseLire() { return baseOperation('readonly', function (s) { return s.get(BD.cle); }); }
+function baseEcrire(v) { return baseOperation('readwrite', function (s) { return s.put(v, BD.cle); }); }
+function baseEffacer() { return baseOperation('readwrite', function (s) { return s.delete(BD.cle); }); }
+
+// Pastille d'état : toujours une couleur et un mot
+function majPastille() {
+  let cls = 'gris', texte = 'Aucun fichier connecté', raison = '';
+  if (etat.statut === 'lecture') { cls = 'bleu'; texte = 'Lecture en cours…'; }
+  else if (!etat.actif && (etat.modele || etat.poignee)) { cls = 'gris'; texte = 'En pause'; }
+  else if (etat.reconnexion) { cls = 'orange'; texte = 'Reconnexion nécessaire'; raison = etat.raison || 'Le navigateur demande à nouveau l\'autorisation de lire le fichier.'; }
+  else if (etat.statut === 'biblio') { cls = 'rouge'; texte = 'Outils de lecture indisponibles'; raison = etat.raison; }
+  else if (etat.statut === 'erreur') { cls = 'rouge'; texte = etat.modele ? 'Fichier illisible : dernières données conservées' : 'Fichier illisible'; raison = etat.raison; }
+  else if (etat.modele) { cls = 'vert'; texte = (etat.mode === 'C' ? 'Importé' : 'Synchronisé') + ' · mis à jour ' + ilYa(etat.derniereVerif || etat.derniereMaj); }
+  const p = $('sync-pastille');
+  p.setAttribute('data-etat', cls);
+  $('sync-texte').textContent = texte;
+  const r = $('sync-raison'); r.textContent = raison; r.classList.toggle('masque', !raison);
+  $('sync-point-rail').style.background = cls === 'vert' ? 'var(--c-vert)' : cls === 'bleu' ? 'var(--c-bleu)' : cls === 'orange' ? 'var(--c-orange)' : cls === 'rouge' ? 'var(--c-rouge)' : 'var(--c-gris)';
+  $('sync-icone-rail').setAttribute('title', 'Synchronisation : ' + texte + (raison ? ' — ' + raison : ''));
+  $('sync-icone-rail').setAttribute('aria-label', 'Synchronisation : ' + texte);
+  $('btn-reconnecter').classList.toggle('masque', !etat.reconnexion);
+  $('sync-fichier').textContent = etat.nomFichier || '—';
+  $('sync-fichier').setAttribute('title', etat.nomFichier || '');
+  $('sync-heure').textContent = etat.derniereMaj ? heureFr(etat.derniereMaj) + ' (' + ilYa(etat.derniereMaj) + ')' : '—';
+  $('sync-mode').textContent = etat.mode === 'A' ? 'Direct' : etat.mode === 'B' ? 'En ligne' : etat.mode === 'C' ? 'Import' : '—';
+  $('sync-aide').classList.toggle('masque', DIRECT_POSSIBLE);
+}
+function definirEtat(statut, raison) { etat.statut = statut; etat.raison = raison || ''; majPastille(); }
+
+// Résumé du changement : « 3 lignes modifiées, 1 ajoutée »
+function resumeChangements(ancien, nouveau) {
+  const avant = new Map(); for (const x of ancien.factures) avant.set(x.id, x);
+  let ajout = 0, modif = 0;
+  const apres = new Set();
+  for (const x of nouveau.factures) {
+    apres.add(x.id);
+    const a = avant.get(x.id);
+    if (!a) ajout++;
+    else if (a.montant !== x.montant || a.encaisse !== x.encaisse || a.date !== x.date || a.echeance !== x.echeance || a.client !== x.client || a.bu !== x.bu || a.ville !== x.ville) modif++;
+  }
+  let supp = 0; for (const k of avant.keys()) if (!apres.has(k)) supp++;
+  const morceaux = [];
+  if (modif) morceaux.push(pluriel(modif, 'ligne modifiée', 'lignes modifiées'));
+  if (ajout) morceaux.push(ajout + ' ajoutée' + (ajout > 1 ? 's' : ''));
+  if (supp) morceaux.push(supp + ' supprimée' + (supp > 1 ? 's' : ''));
+  if (!morceaux.length && (ancien.cloture !== nouveau.cloture || JSON.stringify(ancien.seuils) !== JSON.stringify(nouveau.seuils))) morceaux.push('paramètres modifiés');
+  return 'Données mises à jour à ' + heureFr(new Date()) + (morceaux.length ? ' : ' + morceaux.join(', ') : '');
+}
+
+// Traitement d'une version du fichier : la nouvelle ne remplace l'ancienne qu'après validation complète
+async function traiter(octets, nom, source) {
+  try {
+    const ext = controlerFichier(octets, nom);
+    let classeur;
+    try { classeur = lireClasseur(octets, ext); } catch (e) { throw new ErreurUtilisateur(MSG.illisible); }
+    const modele = extraireModele(classeur);
+    const h = await empreinte(JSON.stringify({ c: modele.cloture, d: modele.debut, s: modele.seuils, f: modele.factures.map(function (x) { return [x.id, x.client, x.bu, x.ville, x.date, x.echeance, x.montant, x.encaisse]; }) }));
+    etat.derniereVerif = new Date();
+    effacerAlerteFormat();
+    afficherAlertesInfo(modele.alertes);
+    if (h === etat.empreinte && etat.modele) { definirEtat('ok'); return true; }
+    const ancien = etat.modele;
+    etat.modele = modele; etat.empreinte = h; etat.nomFichier = nom; etat.derniereMaj = new Date();
+    afficher(ancien ? 'donnees' : 'premier');
+    definirEtat('ok');
+    if (ancien) toast(resumeChangements(ancien, modele));
+    else toast('Fichier « ' + nom + ' » chargé : ' + pluriel(modele.factures.length, 'facture') + ' lue' + (modele.factures.length > 1 ? 's' : '') + '.');
+    return true;
+  } catch (e) {
+    const msg = e instanceof ErreurUtilisateur ? e.message : MSG.illisible;
+    etat.derniereVerif = new Date();
+    if (etat.modele) { afficherAlerteFormat(msg + ' Les dernières données valides restent affichées.'); }
+    else afficherErreurEcran(msg);
+    definirEtat('erreur', msg);
+    return false;
+  }
+}
+
+// Mode A : lecture avec 3 nouvelles tentatives en 1 seconde si le fichier est occupé
+async function lireAvecReessais(poignee) {
+  let derniere;
+  for (let i = 0; i < 4; i++) {
+    try { const f = await poignee.getFile(); return { fichier: f, octets: await f.arrayBuffer() }; }
+    catch (e) { derniere = e; if (e && e.name !== 'NotReadableError') throw e; await attendre(333); }
+  }
+  throw derniere;
+}
+function erreurDirecte(e) {
+  const n = e && e.name;
+  if (n === 'NotFoundError') { etat.reconnexion = true; definirEtat('ok', 'Le fichier a été déplacé, renommé ou supprimé. Cliquez sur « Reconnecter » pour le choisir à nouveau.'); }
+  else if (n === 'NotAllowedError' || n === 'SecurityError') { etat.reconnexion = true; definirEtat('ok', 'L\'autorisation de lecture a été retirée. Cliquez sur « Reconnecter ».'); }
+  else if (n === 'NotReadableError') { definirEtat('erreur', 'Le fichier est en cours d\'enregistrement ou incomplet. Nouvelle tentative à la prochaine vérification.'); }
+  else if (e instanceof ErreurUtilisateur) { definirEtat('erreur', e.message); }
+  else { etat.reconnexion = true; definirEtat('ok', 'Le fichier n\'est plus accessible. Cliquez sur « Reconnecter ».'); }
+}
+async function verifierA(force) {
+  if (etat.occupe) { etat.aRefaire = true; return; }
+  const p = etat.poignee; if (!p) return;
+  etat.occupe = true;
+  try {
+    const perm = await p.queryPermission({ mode: 'read' });
+    if (perm !== 'granted') { etat.reconnexion = true; definirEtat('ok', 'Le navigateur demande à nouveau l\'autorisation de lire le fichier.'); return; }
+    let f = await p.getFile();
+    if (f.size > LIMITES.tailleMax) throw new ErreurUtilisateur('Fichier trop volumineux (' + nf1.format(f.size / 1048576) + ' Mo). La taille maximale est de 10 Mo.');
+    const identique = etat.signature && f.lastModified === etat.signature.date && f.size === etat.signature.taille;
+    if (identique && !force) { etat.derniereVerif = new Date(); if (etat.statut !== 'erreur' && etat.reconnexion) { etat.reconnexion = false; } majPastille(); return; }
+    if (etat.signature && !identique) {
+      // Excel est peut-être en train d'enregistrer : attendre 700 ms et vérifier que le fichier est stable
+      definirEtat('lecture');
+      await attendre(700);
+      const f2 = await p.getFile();
+      if (f2.lastModified !== f.lastModified || f2.size !== f.size) { etat.aRefaire = true; definirEtat('ok'); return; }
+      f = f2;
+    }
+    if (!etat.modele) definirEtat('lecture');
+    const lu = await lireAvecReessais(p);
+    etat.reconnexion = false;
+    etat.signature = { date: lu.fichier.lastModified, taille: lu.fichier.size };
+    await traiter(lu.octets, lu.fichier.name, 'A');
+  } catch (e) {
+    erreurDirecte(e);
+    if (!etat.modele) { if (e instanceof ErreurUtilisateur) afficherErreurEcran(e.message); else afficherEcran('vide'); }
+  } finally {
+    etat.occupe = false;
+    if (etat.aRefaire) { etat.aRefaire = false; setTimeout(function () { verifierA(false); }, 300); }
+  }
+}
+
+// Mode B : relecture de donnees.xlsx placé à côté d'index.html
+async function verifierB(premiere) {
+  if (etat.occupe) return false;
+  etat.occupe = true;
+  try {
+    const r = await fetch('donnees.xlsx', { cache: 'no-cache', credentials: 'same-origin', redirect: 'error' });
+    if (!r.ok) throw new Error('absent');
+    const longueur = Number(r.headers.get('content-length') || 0);
+    if (longueur > LIMITES.tailleMax) throw new ErreurUtilisateur('Fichier trop volumineux. La taille maximale est de 10 Mo.');
+    const octets = await r.arrayBuffer();
+    const h = await empreinte(octets);
+    etat.derniereVerif = new Date();
+    if (h === etat.hashOctets && etat.modele) { if (etat.statut === 'lecture') definirEtat('ok'); else majPastille(); return true; }
+    etat.hashOctets = h;
+    if (etat.mode !== 'A' || etat.reconnexion) etat.mode = 'B';
+    return await traiter(octets, 'donnees.xlsx', 'B');
+  } catch (e) {
+    if (!premiere) {
+      if (e instanceof ErreurUtilisateur) definirEtat('erreur', e.message);
+      else definirEtat('erreur', 'donnees.xlsx est introuvable ou inaccessible pour le moment.');
+    }
+    return false;
+  } finally { etat.occupe = false; }
+}
+
+function verifierMaintenant(force) {
+  if (!etat.actif) return;
+  if (etat.mode === 'A' && etat.poignee && !etat.reconnexion) verifierA(!!force);
+  else if (etat.mode === 'B' || (etat.mode === 'A' && etat.reconnexion && EST_HTTP && etat.hashOctets)) verifierB(false);
+}
+function demarrerMinuteur() {
+  if (etat.minuteur) clearInterval(etat.minuteur);
+  etat.minuteur = null;
+  if (etat.mode === 'A' && etat.poignee) etat.minuteur = setInterval(function () { if (etat.actif && !document.hidden) verifierMaintenant(false); }, DELAI_A);
+  else if (etat.mode === 'B') etat.minuteur = setInterval(function () { if (etat.actif && !document.hidden) verifierMaintenant(false); }, DELAI_B);
+}
+
+// Connexion en direct (mode A)
+async function brancherPoignee(p) {
+  if (!p || p.kind !== 'file') { toast('Choisissez un fichier, pas un dossier.', 'erreur'); return; }
+  const nom = p.name || '';
+  if (LIMITES.extensions.indexOf(extensionDe(nom)) < 0) { toast('Format non accepté. Seuls les fichiers .xlsx, .xlsm, .xls et .csv sont lus.', 'erreur'); return; }
+  etat.poignee = p; etat.mode = 'A'; etat.signature = null; etat.reconnexion = false;
+  await baseEcrire(p);
+  if (!etat.modele) afficherEcran('chargement');
+  await verifierA(true);
+  demarrerMinuteur();
+}
+async function connecterFichier() {
+  if (!DIRECT_POSSIBLE) { toast(MSG.modeC, 'info'); ouvrirImport(); return; }
+  let liste;
+  try {
+    liste = await window.showOpenFilePicker({ multiple: false, excludeAcceptAllOption: false, types: [{ description: 'Fichiers Excel ou CSV', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'], 'application/vnd.ms-excel': ['.xls'], 'text/csv': ['.csv'] } }] });
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('Le fichier n\'a pas pu être connecté. Utilisez « Importer un fichier ».', 'erreur'); return;
+  }
+  await brancherPoignee(liste[0]);
+}
+async function reconnecter() {
+  const p = etat.poignee;
+  if (!p) { await connecterFichier(); return; }
+  try {
+    const perm = await p.requestPermission({ mode: 'read' });
+    if (perm !== 'granted') { toast('Autorisation refusée : le suivi en direct reste en pause.', 'erreur'); return; }
+    await p.getFile();
+  } catch (e) {
+    await connecterFichier(); return;
+  }
+  etat.reconnexion = false; etat.mode = 'A'; etat.signature = null;
+  await verifierA(true);
+  demarrerMinuteur();
+  if (!etat.reconnexion && etat.statut !== 'erreur') toast('Fichier reconnecté : le suivi en direct reprend.');
+}
+
+// Import ponctuel (mode C)
+function ouvrirImport() { const e = $('entree-fichier'); e.value = ''; e.click(); }
+async function importer(fichier) {
+  if (!fichier) return;
+  if (fichier.size > LIMITES.tailleMax) { const m = 'Fichier trop volumineux (' + nf1.format(fichier.size / 1048576) + ' Mo). La taille maximale est de 10 Mo.'; toast(m, 'erreur'); if (!etat.modele) afficherErreurEcran(m); else afficherAlerteFormat(m + ' Les dernières données valides restent affichées.'); return; }
+  if (LIMITES.extensions.indexOf(extensionDe(fichier.name)) < 0) { const m = 'Format non accepté. Seuls les fichiers .xlsx, .xlsm, .xls et .csv sont lus.'; toast(m, 'erreur'); if (!etat.modele) afficherErreurEcran(m); return; }
+  if (etat.minuteur) { clearInterval(etat.minuteur); etat.minuteur = null; }
+  etat.mode = 'C'; etat.poignee = null; etat.reconnexion = false; etat.signature = null; etat.hashOctets = null;
+  definirEtat('lecture');
+  if (!etat.modele) afficherEcran('chargement');
+  let octets;
+  try { octets = await fichier.arrayBuffer(); } catch (e) { definirEtat('erreur', MSG.illisible); if (!etat.modele) afficherErreurEcran(MSG.illisible); return; }
+  const ok = await traiter(octets, fichier.name, 'C');
+  if (ok && !DIRECT_POSSIBLE) toast(MSG.modeC, 'info');
+}
+
+// Glisser-déposer : connecté en direct si le navigateur le permet
+function installerDepot() {
+  let compteur = 0;
+  document.addEventListener('dragenter', function (e) { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0) { compteur++; document.body.classList.add('depot-actif'); } });
+  document.addEventListener('dragleave', function () { compteur = Math.max(0, compteur - 1); if (!compteur) document.body.classList.remove('depot-actif'); });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); });
+  document.addEventListener('drop', async function (e) {
+    e.preventDefault(); compteur = 0; document.body.classList.remove('depot-actif');
+    const dt = e.dataTransfer; if (!dt) return;
+    const item = dt.items && dt.items[0];
+    if (DIRECT_POSSIBLE && item && typeof item.getAsFileSystemHandle === 'function') {
+      const fichierSecours = item.getAsFile();
+      try { const p = await item.getAsFileSystemHandle(); if (p && p.kind === 'file') { await brancherPoignee(p); return; } } catch (err) { /* repli sur l'import */ }
+      if (fichierSecours) { await importer(fichierSecours); return; }
+    }
+    if (dt.files && dt.files[0]) await importer(dt.files[0]);
+  });
+}
+
+// Synchronisation activée / désactivée (choix mémorisé)
+function basculerSync() {
+  etat.actif = !etat.actif;
+  ecrirePref(PREFS.sync, etat.actif);
+  $('sync-interrupteur').setAttribute('aria-checked', etat.actif ? 'true' : 'false');
+  majPastille();
+  if (etat.actif) { verifierMaintenant(true); toast('Synchronisation activée : vérification immédiate du fichier.', 'info'); }
+  else toast('Synchronisation en pause : les données affichées restent figées.', 'info');
+}
+
+/* =====================================================================
+   NAVIGATION, EXPORT, EFFACEMENT, FOND ANIMÉ
+   ===================================================================== */
+function construireNavigation() {
+  const nav = $('nav'), bas = $('onglets-bas');
+  for (const p of PERIMETRES) {
+    nav.appendChild(el('a', { href: '#' + p.id, 'data-id': p.id, title: p.menu }, icone(p.icone), el('span', { class: 'nav-libelle' }, p.menu), p.num ? el('span', { class: 'nav-num' }, p.num) : null));
+    bas.appendChild(el('a', { href: '#' + p.id, 'data-id': p.id, 'aria-label': p.menu }, icone(p.icone), el('span', null, p.court)));
+  }
+}
+function lireAncre() {
+  const id = (location.hash || '').replace('#', '');
+  etat.perimetre = PERIMETRES.some(function (p) { return p.id === id; }) ? id : 'global';
+  const liens = document.querySelectorAll('#nav a, #onglets-bas a');
+  for (let i = 0; i < liens.length; i++) { if (liens[i].getAttribute('data-id') === etat.perimetre) liens[i].setAttribute('aria-current', 'page'); else liens[i].removeAttribute('aria-current'); }
+}
+function placerPanneauSync() {
+  const mobile = window.matchMedia('(max-width: 699px)').matches;
+  const cible = mobile ? $('emplacement-sync-mobile') : $('emplacement-sync-menu');
+  if ($('panneau-sync').parentNode !== cible) cible.appendChild($('panneau-sync'));
+}
+function appliquerRail(rail) {
+  $('app').classList.toggle('rail', rail);
+  $('btn-replier').setAttribute('aria-expanded', rail ? 'false' : 'true');
+  $('btn-replier').setAttribute('aria-label', rail ? 'Déplier le menu' : 'Replier le menu');
+  setTimeout(function () { for (const k in etat.graphes) etat.graphes[k].resize(); }, 260);
+}
+
+async function exporterTableau() {
+  const r = etat.rendu; if (!r || !r.clients.length) return;
+  const ok = await confirmer('Exporter le tableau', 'Un fichier CSV des ' + r.clients.length + ' clients de « ' + r.p.nom + ' » va être enregistré sur votre appareil. Rien n\'est envoyé sur Internet.', 'Exporter');
+  if (!ok) return;
+  const entetes = ['Client', 'Business Unit', 'Ville', 'CA TTC (MAD)', 'Encours (MAD)', 'Encours échu (MAD)', 'Encours > 90 j (MAD)', 'DSO (j)', 'Indice d\'impact', 'Trésorerie libérable (MAD)', 'Statut DSO'];
+  const nombre = function (v, d) { return (d ? nf2 : nf0).format(v).replace(/[  ]/g, ''); };
+  const cellule = function (v) { const t = neutraliserCellule(v); return /[";\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const lignes = [entetes.map(cellule).join(';')];
+  for (const c of r.clients) lignes.push([c.client, c.bu, c.ville, nombre(c.ca), nombre(c.encours), nombre(c.echu), nombre(c.plus90), nombre(c.dso, true), nombre(c.impact, true), nombre(c.liberable), STATUTS[c.statutDso].mot].map(cellule).join(';'));
+  const blob = new Blob(['﻿' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const d = new Date();
+  const a = el('a', { href: url, download: 'creances-' + r.p.id + '-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.csv', rel: 'noopener noreferrer' });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  toast('Export enregistré : ' + pluriel(r.clients.length, 'client') + '.');
+}
+
+async function effacerDonnees() {
+  const ok = await confirmer('Effacer mes données', 'Le fichier connecté sera oublié et vos préférences (synchronisation, menu) seront supprimées de ce navigateur. Votre fichier Excel n\'est pas modifié.', 'Effacer');
+  if (!ok) return;
+  if (etat.minuteur) clearInterval(etat.minuteur);
+  await baseEffacer();
+  try { localStorage.removeItem(PREFS.sync); localStorage.removeItem(PREFS.rail); } catch (e) { /* rien */ }
+  etat.modele = null; etat.empreinte = null; etat.hashOctets = null; etat.nomFichier = ''; etat.mode = null; etat.poignee = null; etat.signature = null; etat.reconnexion = false; etat.derniereMaj = null; etat.derniereVerif = null; etat.minuteur = null; etat.rendu = null;
+  etat.actif = true; $('sync-interrupteur').setAttribute('aria-checked', 'true');
+  effacerAlerteFormat(); afficherAlertesInfo([]);
+  definirEtat('vide');
+  afficherEcran('vide');
+  toast('Données effacées de ce navigateur.');
+}
+
+// Fond étoilé animé : tunnel d'étoiles menthe, jade et os sur bleu nuit
+function demarrerFond() {
+  const cv = $('fond'); const ctx = cv.getContext('2d', { alpha: false }); if (!ctx) return;
+  const teintes = ['174,246,207', '95,230,160', '234,255,242', '191,203,255'];
+  let L = 0, H = 0, etoiles = [], boucle = null, t0 = performance.now(), dernier = t0;
+  const nouvelle = function (initiale) { return { x: (Math.random() - 0.5) * 2.4, y: (Math.random() - 0.5) * 2.4, z: initiale ? 0.08 + Math.random() * 0.92 : 1, t: Math.random() < 0.08 ? 3 : Math.floor(Math.random() * 3), b: 0.65 + Math.random() * 0.6, s: 0.35 + Math.pow(Math.random(), 2.2) * 1.9, p: Math.random() * Math.PI * 2 }; };
+  const dimensionner = function () {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    L = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(L * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(950, Math.round(L * H / 1700));
+    etoiles = []; for (let i = 0; i < n; i++) etoiles.push(nouvelle(true));
+  };
+  const peindre = function (t, dt) {
+    const g = ctx.createRadialGradient(L * 0.5, H * 0.52, 0, L * 0.5, H * 0.52, Math.max(L, H) * 0.75);
+    g.addColorStop(0, '#0d0f33'); g.addColorStop(0.5, '#090b26'); g.addColorStop(1, '#04050f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, L, H);
+    const cx = L / 2, cy = H / 2, f = Math.max(L, H) * 0.42, ang = t * 0.000012, ca = Math.cos(ang), sa = Math.sin(ang);
+    for (const e of etoiles) {
+      if (dt) { e.z -= dt * 0.000011; if (e.z <= 0.06) Object.assign(e, nouvelle(false)); }
+      const x = e.x * ca - e.y * sa, y = e.x * sa + e.y * ca;
+      const sx = cx + x / e.z * f * 0.5, sy = cy + y / e.z * f * 0.5;
+      if (sx < -10 || sx > L + 10 || sy < -10 || sy > H + 10) { if (dt) Object.assign(e, nouvelle(false)); continue; }
+      const scin = 0.55 + 0.45 * Math.sin(t * 0.0016 + e.p);
+      const apparition = Math.min(1, (1 - e.z) * 4 + 0.15);
+      const a = Math.min(1, e.b * scin * apparition);
+      const r = Math.min(2.6, e.s * (0.6 + (1 - e.z) * 1.1));
+      ctx.fillStyle = 'rgba(' + teintes[e.t] + ',' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      if (r > 1.5) { ctx.fillStyle = 'rgba(' + teintes[e.t] + ',' + (a * 0.16).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(sx, sy, r * 3.2, 0, Math.PI * 2); ctx.fill(); }
+    }
+  };
+  const image = function (t) { const dt = Math.min(64, t - dernier); dernier = t; peindre(t, dt); boucle = requestAnimationFrame(image); };
+  const lancer = function () {
+    if (boucle) cancelAnimationFrame(boucle); boucle = null;
+    if (reduit() || document.hidden) { peindre(performance.now(), 0); return; }
+    dernier = performance.now(); boucle = requestAnimationFrame(image);
+  };
+  dimensionner(); lancer();
+  window.addEventListener('resize', function () { dimensionner(); if (!boucle) peindre(performance.now(), 0); });
+  document.addEventListener('visibilitychange', lancer);
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', lancer);
+}
+
+/* =====================================================================
+   DÉMARRAGE
+   ===================================================================== */
+function installerInterface() {
+  construireNavigation();
+  construireKpis();
+  lireAncre();
+  placerPanneauSync();
+  window.matchMedia('(max-width: 699px)').addEventListener('change', placerPanneauSync);
+  window.addEventListener('hashchange', function () { lireAncre(); if (etat.modele) { afficher('navigation'); window.scrollTo(0, 0); } });
+  etat.actif = lirePref(PREFS.sync, true);
+  $('sync-interrupteur').setAttribute('aria-checked', etat.actif ? 'true' : 'false');
+  appliquerRail(lirePref(PREFS.rail, false));
+  $('sync-interrupteur').addEventListener('click', basculerSync);
+  $('btn-connecter').addEventListener('click', connecterFichier);
+  $('btn-vide-connecter').addEventListener('click', function () { if (etat.reconnexion && etat.poignee) reconnecter(); else connecterFichier(); });
+  $('btn-importer').addEventListener('click', ouvrirImport);
+  $('btn-vide-importer').addEventListener('click', ouvrirImport);
+  $('btn-erreur-importer').addEventListener('click', ouvrirImport);
+  $('btn-reconnecter').addEventListener('click', reconnecter);
+  $('btn-reessayer').addEventListener('click', function () { if (!window.XLSX || !window.echarts) { location.reload(); return; } if (etat.poignee) { etat.signature = null; verifierA(true); } else if (EST_HTTP) { verifierB(false).then(function (ok) { if (ok) { if (!etat.mode) etat.mode = 'B'; demarrerMinuteur(); } else if (!etat.modele) afficherEcran('vide'); }); } else afficherEcran('vide'); });
+  $('btn-alerte-reessayer').addEventListener('click', function () { etat.signature = null; etat.hashOctets = null; if (etat.mode === 'C') ouvrirImport(); else verifierMaintenant(true); });
+  $('entree-fichier').addEventListener('change', function (e) { const f = e.target.files && e.target.files[0]; importer(f); });
+  $('btn-exporter').addEventListener('click', exporterTableau);
+  $('btn-effacer').addEventListener('click', effacerDonnees);
+  $('btn-replier').addEventListener('click', function () { const r = !$('app').classList.contains('rail'); appliquerRail(r); ecrirePref(PREFS.rail, r); });
+  $('filtre-recherche').addEventListener('input', afficherTableau);
+  $('filtre-statut').addEventListener('change', afficherTableau);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) verifierMaintenant(false); });
+  window.addEventListener('online', function () { verifierMaintenant(false); });
+  setInterval(majPastille, 1000);
+  installerDepot();
+  majPastille();
+}
+
+async function demarrer() {
+  installerInterface();
+  demarrerFond();
+  if (!window.XLSX || !window.echarts) { afficherErreurEcran(MSG.biblio); definirEtat('biblio', 'Vérifiez la connexion Internet puis cliquez sur « Réessayer ».'); return; }
+  echarts.registerMap('maroc', GEO_MAROC);
+  afficherEcran('chargement');
+  // 1. Reconnecter le fichier déjà connecté
+  if (DIRECT_POSSIBLE) {
+    const p = await baseLire();
+    if (p && typeof p.getFile === 'function') {
+      etat.poignee = p; etat.mode = 'A'; etat.nomFichier = p.name || '';
+      let perm = 'denied';
+      try { perm = await p.queryPermission({ mode: 'read' }); } catch (e) { perm = 'denied'; }
+      if (perm === 'granted') { await verifierA(true); demarrerMinuteur(); if (etat.modele) return; }
+      else { etat.reconnexion = true; definirEtat('ok', 'Cliquez sur « Reconnecter » pour reprendre le suivi de ' + (p.name || 'votre fichier') + '.'); }
+    }
+  }
+  // 2. Charger donnees.xlsx placé à côté d'index.html (en ligne et en localhost)
+  if (EST_HTTP && !etat.modele) {
+    const ok = await verifierB(true);
+    if (ok) { etat.mode = 'B'; demarrerMinuteur(); return; }
+  }
+  // 3. Sinon : « Connecter mon fichier Excel »
+  if (!etat.modele && $('ecran-erreur').classList.contains('masque')) afficherEcran('vide');
+  majPastille();
+}
+
+demarrer();
+})();
+</script>
+</body>
+</html>
